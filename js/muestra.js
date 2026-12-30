@@ -42,6 +42,7 @@
         <div class="w-pie"><b>${N}</b><span>${r.m.join("<br>")}</span><span>Lunes a sábado<br>Pedidos por WhatsApp</span></div>`;
       m.querySelectorAll("img").forEach((x) => { x.onerror = () => x.remove(); });
     });
+    $("mandos").style.setProperty("--c", c[1]); // el fondo del visor toma el color elegido
     document.querySelectorAll(".mWa").forEach((x) => { x.innerHTML = WA; });
     $("mUrl").textContent = (nombre.normalize("NFD").replace(/[^a-z0-9]/gi, "").toLowerCase() || "tunegocio") + ".pe";
     $("mPedir").href = `https://wa.me/${window.ALEX_CONFIG.whatsapp}?text=${encodeURIComponent(`Hola, probé el simulador de SysConex y quiero cotizar una página web.\n\nNegocio: ${$("mNombre").value.trim() || "por definir"}\nRubro: ${r.n}\nEstilo: ${e[1]}\nColor: ${c[0]}`)}`;
@@ -78,6 +79,8 @@
     else if (x.target.name === "color") document.querySelector(".color--libre").classList.remove("puesto");
     if (x.target.name === "vista") { $("mVisor").dataset.vista = x.target.value; ajustar(); return; }
     pintar();
+    // Al cambiar rubro, estilo o color, el sitio nuevo se descubre de arriba hacia abajo
+    if (MOV && x.target.type === "radio") marcos.forEach((m) => m.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }], { duration: 460, easing: "cubic-bezier(.23,1,.32,1)" }));
   });
   $("mandos").addEventListener("submit", (x) => x.preventDefault());
   // Las fotos y fuentes de la muestra solo se cargan cuando el visitante se acerca.

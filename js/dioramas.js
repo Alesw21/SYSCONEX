@@ -1,6 +1,7 @@
-/* Escenas 3D claras: "Cómo trabajamos" (una oficina que se prepara al desplazar) y "Contacto" (chat y camioneta).
+/* Escenas 3D: "Cómo trabajamos" (una oficina que se prepara al desplazar), "Contacto" (chat y camioneta)
+   y "Proyectos" (un estudio con las páginas en pantalla).
    Comparten un solo motor de dibujo y solo trabajan mientras están a la vista. */
-import { THREE, M, luz, mat, malla, caja, cil, esf, textura, rr, fusionar, modesta, logo, nombre } from "./edificio.js?v=10";
+import { THREE, M, luz, mat, malla, caja, cil, esf, textura, rr, fusionar, modesta, logo, nombre } from "./edificio.js?v=11";
 
 const MOV = document.documentElement.classList.contains("mov"), F = "'Hanken Grotesk', sans-serif", V = "#9be28c", TINTA = "#0c1f19";
 const lim = (x, a = 0, b = 1) => Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -224,6 +225,69 @@ function contacto(g) {
   };
 }
 
+/* ---------- Proyectos: un estudio de noche con las páginas en el monitor y en el celular ---------- */
+function estudio(g) {
+  const seccion = document.getElementById("proyectos"), botones = [...seccion.querySelectorAll(".proy")], az = azar(41);
+  // pared, ventanal con la ciudad y piso de la mesa
+  const pared = M(0x1c3d32, 0.95), marco = M(0x0f241d, 0.6);
+  caja(g, pared, 60, 5, 0.3, 0, -3.6, -5.2, 0); caja(g, pared, 60, 5, 0.3, 0, 7.2, -5.2, 0); caja(g, pared, 22, 6, 0.3, -20.5, 1.3, -5.2, 0); caja(g, pared, 22, 6, 0.3, 20.5, 1.3, -5.2, 0);
+  const noche = textura(2048, 640, (c, w, h) => {
+    const d = c.createLinearGradient(0, 0, 0, h); d.addColorStop(0, "#071a1d"); d.addColorStop(0.65, "#12433f"); d.addColorStop(1, "#2a6a58"); c.fillStyle = d; c.fillRect(0, 0, w, h);
+    c.fillStyle = "rgba(230,250,235,.8)"; for (let i = 0; i < 70; i++) c.fillRect(az() * w, az() * h * 0.5, 2, 2);
+    c.fillStyle = "#f6f0d6"; c.beginPath(); c.arc(w * 0.77, 118, 40, 0, 7); c.fill();
+    for (const [col, alto, on] of [["#14484a", 0.62, 0.16], ["#0d322f", 0.46, 0.3], ["#071f1c", 0.3, 0.42]]) for (let x = 0; x < w;) {
+      const b = 50 + az() * 90, a = h * alto * (0.45 + az() * 0.75); c.fillStyle = col; c.fillRect(x, h - a, b, a); if (az() < 0.3) c.fillRect(x + b / 2, h - a - 34, 4, 34);
+      for (let y = h - a + 14; y < h; y += 22) for (let q = x + 10; q < x + b - 12; q += 17) if (az() < on) { c.fillStyle = az() < 0.75 ? "#ffd592" : "#9fe3cf"; c.globalAlpha = 0.35 + az() * 0.65; c.fillRect(q, y, 8, 11); c.globalAlpha = 1; }
+      x += b + az() * 14;
+    }
+  });
+  const ciudad = cartel(g, 24, 7.5, noche, 0, 4.2, -7.4);
+  for (const x of [-9.5, -4.75, 0, 4.75, 9.5]) caja(g, marco, 0.16, 6, 0.24, x, 1.3, -5.05, 0); caja(g, marco, 19.2, 0.16, 0.5, 0, 1.3, -4.95, 0); caja(g, marco, 19.2, 0.14, 0.3, 0, 7.1, -5, 0); caja(g, marco, 19.2, 0.1, 0.2, 0, 5.5, -5.05, 0);
+  caja(g, mat.madera, 60, 0.28, 5.4, 0, -0.28, 0.1, 0.04); caja(g, mat.madera2, 60, 0.5, 0.2, 0, -0.8, 2.5, 0);
+  caja(g, M(0x23483b, 1), 7.4, 0.03, 2.3, 0.1, 0, 1.15, 0.02);
+  // resplandor de la pantalla sobre la mesa y la pared
+  const halo = textura(256, 256, (c) => { const d = c.createRadialGradient(128, 128, 0, 128, 128, 128); d.addColorStop(0, "rgba(255,255,255,1)"); d.addColorStop(0.45, "rgba(255,255,255,.35)"); d.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = d; c.fillRect(0, 0, 256, 256); });
+  const brillo = (w, h, x, y, z, o, plano) => { const m = cartel(g, w, h, halo, x, y, z); m.material.blending = THREE.AdditiveBlending; m.material.depthWrite = false; m.material.opacity = o; if (plano) m.rotation.x = -Math.PI / 2; return m.material; };
+  const brillos = [brillo(9.5, 3.6, -0.3, 0.045, 1.5, 0.34, true), brillo(13, 8.5, -0.3, 2.9, -1.4, 0.3)];
+  // monitor
+  const mon = grupo(g, -0.45, 0, -0.35), PW = 5.3, PH = PW * 0.625; mon.rotation.y = 0.1;
+  caja(mon, mat.metal, 1.7, 0.07, 1.05, 0, 0, -0.1, 0.03); caja(mon, mat.metal, 0.34, 1, 0.12, 0, 0.05, -0.3, 0.03);
+  caja(mon, mat.negro, PW + 0.2, PH + 0.2, 0.16, 0, 0.72, 0, 0.07); caja(mon, mat.grafito, PW * 0.6, PH * 0.6, 0.16, 0, 1.3, -0.14, 0.06);
+  const lienzo = (w, h, p, pw, ph, y, z) => { const x = textura(w, h, (c) => { c.fillStyle = "#0b1411"; c.fillRect(0, 0, w, h); }); cartel(p, pw, ph, x, 0, y, z); return { x, w, h, c: x.image.getContext("2d") }; };
+  const pc = lienzo(1200, 750, mon, PW, PH, 0.82 + PH / 2, 0.085);
+  // celular en su base
+  const tel = grupo(g, 3.3, 0.1, 0.95); tel.rotation.set(-0.12, -0.24, 0); const TW = 1.13, TH = TW * 2.164;
+  caja(tel, mat.negro, TW + 0.12, TH + 0.12, 0.11, 0, 0.06, 0, 0.055); const cel = lienzo(585, 1266, tel, TW, TH, 0.12 + TH / 2, 0.06);
+  caja(g, mat.madera2, 1.05, 0.16, 0.75, 3.3, 0, 0.85, 0.05);
+  // teclado, mouse, taza, libros, planta y lámpara
+  const tec = grupo(g, -0.55, 0.03, 1.55); tec.rotation.y = 0.05; caja(tec, mat.blanco, 2.9, 0.09, 0.95, 0, 0, 0, 0.04); const teclas = []; for (let f = 0; f < 4; f++) for (let i = 0; i < 12; i++) teclas.push([-1.28 + i * 0.233, 0.115, -0.33 + f * 0.22, 0.19, 0.06, 0.17, f === 3 && i === 11 ? 0x9be28c : i % 11 ? 0xdfe7de : 0xa9bdb0]); muchos(tec, CUBO, teclas);
+  const raton = malla(new THREE.SphereGeometry(0.2, 20, 14), mat.blanco, g, 1.45, 0.09, 1.6); raton.scale.set(0.85, 0.5, 1.35);
+  const taza = grupo(g, -4.05, 0, 1.15); cil(taza, mat.verde, 0.27, 0.24, 0.52, 0, 0, 0); cil(taza, M(0x3a2214, 0.5), 0.23, 0.23, 0.02, 0, 0.505, 0); const asa = malla(new THREE.TorusGeometry(0.15, 0.04, 8, 18), mat.verde, taza, -0.29, 0.27, 0);
+  asa.rotation.y = 0.3; const vapor = [0, 1, 2].map((i) => { const v = cartel(taza, 0.34, 0.5, halo, (i - 1) * 0.07, 0.8, 0); v.material.depthWrite = false; return v; });
+  const libros = grupo(g, 5.35, 0, -0.7); [[1.5, 0.22, 0xc4703f], [1.35, 0.2, 0xe9f0e6], [1.42, 0.26, 0x3f7a58]].forEach(([w, h, c], i, l) => { const o = caja(libros, M(c, 0.8), w, h, 1, 0, l.slice(0, i).reduce((a, b) => a + b[1], 0), 0, 0.03); o.rotation.y = (i - 1) * 0.12; });
+  const planta = grupo(libros, 0, 0.68, 0); cil(planta, mat.blanco, 0.36, 0.27, 0.5, 0, 0, 0); const hojas = []; for (let i = 0; i < 13; i++) { const a = i * 2.4, r = 0.1 + (i % 4) * 0.13; hojas.push([Math.cos(a) * r, 0.62 + (13 - i) * 0.075, Math.sin(a) * r, 0.5, 0.56, 0.5, i % 2 ? 0x3f8d57 : 0x2f7549, a]); } muchos(planta, HOJA, hojas);
+  const lam = grupo(g, -4.75, 0, -0.5), am = M(0xe0a63f, 0.5); cil(lam, am, 0.42, 0.46, 0.09, 0, 0, 0); const b1 = cil(lam, am, 0.045, 0.045, 2, 0, 0.05, 0, 10); b1.rotation.z = 0.2; b1.position.set(-0.2, 1.05, 0); const b2 = cil(lam, am, 0.045, 0.045, 1.6, 0, 0, 0, 10); b2.rotation.z = -1.05; b2.position.set(0.28, 2.42, 0);
+  const pant = malla(new THREE.CylinderGeometry(0.14, 0.46, 0.5, 24, 1, true), am, lam, 1.05, 2.7, 0); pant.material.side = THREE.DoubleSide; pant.rotation.z = 0.3; esf(lam, luz(0xffe2a6, 1.5), 0.17, 1.02, 2.52, 0);
+  const calida = cartel(g, 5.4, 3, halo, -3.6, 0.04, 0.4); calida.rotation.x = -Math.PI / 2; calida.material.color.set(0xffc777); calida.material.opacity = 0.42; calida.material.blending = THREE.AdditiveBlending; calida.material.depthWrite = false;
+
+  // capturas: se cargan una vez; la nueva entra deslizándose sobre la anterior
+  const fotos = botones.map((b) => ["", "-cel"].map((k) => { const i = new Image(); i.src = `assets/proyecto-${b.dataset.id}${k}.jpg`; return i; })), tono = new THREE.Color(botones[0].dataset.luz), meta = new THREE.Color();
+  let act = -1, prev = -1, k = 1;
+  const lista = (i) => i >= 0 && fotos[i].every((f) => f.complete && f.naturalWidth);
+  const pinta = (p, j) => { const q = frena(k); if (prev >= 0 && q < 1) p.c.drawImage(fotos[prev][j], 0, -q * p.h * 0.25, p.w, p.h); p.c.drawImage(fotos[act][j], 0, (1 - q) * p.h, p.w, p.h); p.x.needsUpdate = true; };
+  return {
+    mira: [0.15, 2.05, 0], alto: 5.7, ancho: 9.4, luz: 1.5,
+    mover(t, dt) {
+      const n = Number(seccion.dataset.activo);
+      if (n !== act && lista(n)) { prev = act; act = n; k = MOV && prev >= 0 ? 0 : 1; if (k) { pinta(pc, 0); pinta(cel, 1); } }
+      if (k < 1) { k = Math.min(1, k + dt / 0.7); pinta(pc, 0); pinta(cel, 1); }
+      tono.lerp(meta.set(botones[n].dataset.luz), MOV ? Math.min(1, dt * 4) : 1); brillos.forEach((b) => b.color.copy(tono));
+      if (MOV) { vapor.forEach((v, i) => { const u = (t * 0.28 + i / 3) % 1; v.position.y = 0.7 + u * 0.9; v.position.x = Math.sin(t + i * 2) * 0.07; v.material.opacity = Math.sin(u * Math.PI) * 0.2; }); tel.rotation.y = -0.24 + Math.sin(t * 0.7) * 0.04; }
+      const a = 0.13 + (MOV ? Math.sin(t * 0.24) * 0.07 : 0); ciudad.position.x = a * 5; return [a, 0.17, 1];
+    },
+  };
+}
+
 /* ---------- Motor compartido ---------- */
 let r, vistas = [], corre = false, ultimo = 0, W2 = 0, H2 = 0; const reloj = new THREE.Clock();
 function medir() {
@@ -259,17 +323,17 @@ async function iniciar() {
   await Promise.all([icono.decode().catch(() => {}), document.fonts.load("700 50px 'Hanken Grotesk'"), document.fonts.load("700 50px Saira")]);
   r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(1);
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = modesta ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-  for (const [id, f] of [["proceso", proceso], ["contacto", contacto]]) {
+  for (const [id, f] of [["proceso", proceso], ["contacto", contacto], ["estudio", estudio]]) {
     const c = document.querySelector(`[data-obra=${id}]`); if (!c) continue;
     const s = new THREE.Scene(), g = grupo(s), o = f(g);
-    s.add(new THREE.HemisphereLight(0xffffff, 0x9fb8a5, 1.9));
-    const l = new THREE.DirectionalLight(0xfff1dc, 3); l.position.set(-5, 11, 8); l.castShadow = true; l.shadow.mapSize.setScalar(modesta ? 1024 : 2048); l.shadow.radius = 4; l.shadow.normalBias = 0.035; l.shadow.bias = -0.0006; Object.assign(l.shadow.camera, { left: -9, right: 10, top: 9, bottom: -9, near: 1, far: 32 }); s.add(l);
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.26 })); p.rotation.x = -Math.PI / 2; p.position.y = id === "proceso" ? -0.35 : 0.034; p.receiveShadow = true; s.add(p);
+    s.add(new THREE.HemisphereLight(0xffffff, 0x9fb8a5, o.luz ? 0.95 : 1.9));
+    const l = new THREE.DirectionalLight(0xfff1dc, o.luz ?? 3); l.position.set(-5, 11, 8); l.castShadow = true; l.shadow.mapSize.setScalar(modesta ? 1024 : 2048); l.shadow.radius = 4; l.shadow.normalBias = 0.035; l.shadow.bias = -0.0006; Object.assign(l.shadow.camera, { left: -9, right: 10, top: 9, bottom: -9, near: 1, far: 32 }); s.add(l);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.26 })); p.rotation.x = -Math.PI / 2; p.position.y = id === "proceso" ? -0.35 : 0.034; p.receiveShadow = true; if (id !== "estudio") s.add(p);
     if (modesta) { const n = new Map(); s.traverse((q) => { const m = q.material; if (!q.isMesh || !m.isMeshStandardMaterial) return; if (!n.has(m)) n.set(m, new THREE.MeshLambertMaterial({ color: m.color, map: m.map, flatShading: m.flatShading, side: m.side })); q.material = n.get(m); }); }
     const v = { c, s, o, x: c.getContext("2d"), k: new THREE.PerspectiveCamera(20, 1, 2, 220), mira: new THREE.Vector3(...o.mira), ve: false, hueco: c.closest("section").querySelector(".hueco") }; if (o.niebla) { s.fog = new THREE.Fog(o.niebla, 30, 80); s.background = new THREE.Color(o.niebla); }; vistas.push(v);
     if (MOV) new IntersectionObserver(([e]) => { if (v.ve === e.isIntersecting) return; v.ve = e.isIntersecting; if (v.ve) { o.reinicia?.(); if (!corre) { corre = true; reloj.getDelta(); requestAnimationFrame(ciclo); } } }, { threshold: id === "contacto" ? 0.3 : 0 }).observe(c);
     await new Promise((q) => setTimeout(q, 30));
   }
-  medir(); let pend; new ResizeObserver(() => { clearTimeout(pend); pend = setTimeout(medir, 120); }).observe(vistas[0].c); addEventListener("resize", () => { clearTimeout(pend); pend = setTimeout(medir, 120); });
+  medir(); let pend; new ResizeObserver(() => { clearTimeout(pend); pend = setTimeout(medir, 120); }).observe(vistas[0].c.closest("section")); addEventListener("resize", () => { clearTimeout(pend); pend = setTimeout(medir, 120); });
 }
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); iniciar(); } }, { rootMargin: "1200px" }).observe(document.getElementById("proceso"));
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); iniciar(); } }, { rootMargin: "1200px" }).observe(document.getElementById("proceso") || document.getElementById("proyectos"));

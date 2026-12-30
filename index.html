@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#07120f">
-  <title>SysConex | Soporte técnico, cámaras, redes y páginas web</title>
+  <title>SysConex</title>
   <meta name="description" content="SysConex: soporte técnico, cámaras de seguridad, redes, desarrollo web y soluciones tecnológicas para empresas.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SysConex | Soporte técnico, cámaras, redes y páginas web">
@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@100..125,500..700&family=Newsreader:opsz,wght@6..72,400..600&family=Bricolage+Grotesque:wght@400..700&family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -43,7 +43,7 @@
 <header class="cabecera" id="cabecera">
   <div class="caja barra">
     <a class="marca" href="#inicio" aria-label="SysConex, inicio"><img src="assets/sysconex-icon.png" alt="" width="40" height="40"><span>SysConex</span></a>
-    <nav class="nav" id="nav" aria-label="Servicios"><a href="soporte.html" data-area="0" data-titulo="Soporte técnico" data-texto="Diagnóstico, mantenimiento y solución de incidencias en computadoras y laptops."><svg class="ico" aria-hidden="true"><use href="#i-0"/></svg><span>Soporte</span><b class="cuenta" hidden>0</b></a><a href="web.html" data-area="2" data-titulo="Páginas web" data-texto="Desarrollo, mantenimiento, dominios y hosting de sitios web."><svg class="ico" aria-hidden="true"><use href="#i-2"/></svg><span>Web</span><b class="cuenta" hidden>0</b></a><a href="camaras.html" data-area="1" data-titulo="Cámaras de seguridad" data-texto="Instalación, mantenimiento y configuración de cámaras de seguridad."><svg class="ico" aria-hidden="true"><use href="#i-1"/></svg><span>Cámaras</span><b class="cuenta" hidden>0</b></a><a href="redes.html" data-area="3" data-titulo="Redes y cableado" data-texto="Redes, racks, cableado, Wi-Fi, servidores y acceso remoto."><svg class="ico" aria-hidden="true"><use href="#i-3"/></svg><span>Redes</span><b class="cuenta" hidden>0</b></a></nav>
+    <nav class="nav" id="nav" aria-label="Servicios"><a href="soporte.html" data-area="0" data-titulo="Soporte técnico" data-texto="Diagnóstico, mantenimiento y solución de incidencias en computadoras y laptops."><svg class="ico" aria-hidden="true"><use href="#i-0"/></svg><span>Soporte</span><b class="cuenta" hidden>0</b></a><a href="web.html" data-area="2" data-titulo="Páginas web" data-texto="Desarrollo, mantenimiento, dominios y hosting de sitios web."><svg class="ico" aria-hidden="true"><use href="#i-2"/></svg><span>Web</span><b class="cuenta" hidden>0</b></a><a href="camaras.html" data-area="1" data-titulo="Cámaras de seguridad" data-texto="Instalación, mantenimiento y configuración de cámaras de seguridad."><svg class="ico" aria-hidden="true"><use href="#i-1"/></svg><span>Cámaras</span><b class="cuenta" hidden>0</b></a><a href="redes.html" data-area="3" data-titulo="Redes y cableado" data-texto="Redes, racks, cableado, Wi‑Fi, servidores y acceso remoto."><svg class="ico" aria-hidden="true"><use href="#i-3"/></svg><span>Redes</span><b class="cuenta" hidden>0</b></a></nav>
     <button class="solicitud" type="button" data-abrir-solicitud><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span class="solicitud__txt">Mi solicitud</span><span class="cuenta" data-cuenta>0</span></button>
   </div>
 </header>
@@ -146,11 +146,11 @@
   <form class="chat__pie" id="chatForm"><input id="chatTexto" type="text" maxlength="600" autocomplete="off" enterkeyhint="send" aria-label="Escribe tu mensaje" placeholder="Escribe tu mensaje"><button type="submit" aria-label="Enviar por WhatsApp"><svg class="ico" aria-hidden="true"><use href="#i-enviar"/></svg></button></form>
 </section>
 
-<script src="js/config.js?v=10"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
 <script type="module">
   // Si el equipo no soporta 3D, queda una fotografía de fondo.
-  import("./js/edificio.js?v=10").then(() => import("./js/dioramas.js?v=10")).catch((e) => { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); });
+  import("./js/edificio.js?v=11").then(() => import("./js/dioramas.js?v=11")).catch((e) => { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); });
 </script>
 </body>
 </html>

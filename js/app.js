@@ -119,14 +119,13 @@
     $("detalle").innerHTML = `
       <h2 class="detalle__guia">Marca lo que necesitas</h2>
       <div class="opciones" role="group" aria-label="Opciones de ${esc(s.nombre)}">
-        ${opciones(s).map((o) => `<label class="op"><input type="checkbox" data-op="${esc(clave(o))}" ${elegidos.has(clave(o)) ? "checked" : ""}><span>${esc(o.nombre)}</span></label>`).join("")}
+        ${opciones(s).map((o) => `<label class="op"><input type="checkbox" data-op="${esc(clave(o))}" ${elegidos.has(clave(o)) ? "checked" : ""}><span>${esc(o.nombre).replace("Wi-Fi", "Wi\u2011Fi")}</span></label>`).join("")}
         <label class="op op--otros"><input type="checkbox" id="otrosCheck" ${con ? "checked" : ""}><span>Otro servicio</span></label>
       </div>
       <div class="otros" id="otrosCampo" ${con ? "" : "hidden"}>
         <label for="otrosTexto">Describe el trabajo que necesitas</label>
         <textarea id="otrosTexto" maxlength="1200" placeholder="Ej.: instalar un software especializado, revisar un servidor">${esc(textoOtros(s))}</textarea>
-      </div>
-      <div class="avance" aria-hidden="true"><i></i></div>`;
+      </div>`;
   }
   // La opción marcada vuela hasta "Mi solicitud"
   function volar(op) {
@@ -144,13 +143,27 @@
     activo = i; document.body.dataset.area = i;
     enlaces.forEach((x) => (x === a ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current")));
     $("titulo").textContent = a.dataset.titulo; $("texto").textContent = a.dataset.texto;
-    document.title = `${a.dataset.titulo} | SysConex`;
     $("soloWeb").hidden = i !== 2;
     renderDetalle();
     if (cambia && document.documentElement.classList.contains("mov")) [$("titulo"), $("texto"), $("detalle")].forEach((e, k) => e.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: k * 45, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" }));
     document.dispatchEvent(new CustomEvent("area", { detail: i }));
     scrollTo({ top: 0, behavior: "instant" });
   }
+  // Proyectos: al elegir uno cambian el texto, el enlace y las pantallas de la escena 3D (js/dioramas.js)
+  if ($("proyectos")) {
+    const botones = [...document.querySelectorAll(".proy")];
+    const elegir = (b) => {
+      botones.forEach((x) => x.setAttribute("aria-pressed", x === b));
+      $("proyectos").dataset.activo = botones.indexOf(b);
+      $("proyTexto").textContent = b.querySelector("span").textContent;
+      const url = `https://${b.dataset.web}/`;
+      $("proyAbrir").href = $("proyHueco").href = url; $("proyUrl").textContent = b.dataset.web;
+      $("proyFoto").src = `assets/proyecto-${b.dataset.id}.jpg`;
+    };
+    botones.forEach((b) => b.addEventListener("click", () => elegir(b)));
+    elegir(botones[0]);
+  }
+
   const mismaPagina = (ruta) => enlaces.find((x) => x.pathname.replace(/\.html$/, "") === ruta.replace(/\.html$/, ""));
   if (INTERNA) {
     document.addEventListener("click", (e) => {
@@ -187,11 +200,7 @@
     guardar();
   });
 
-  // Celular: las opciones se deslizan de lado, y deslizar sobre la escena cambia de área
-  $("detalle").addEventListener("scroll", (e) => {
-    const l = e.target, b = $("detalle").querySelector(".avance i");
-    if (l.classList?.contains("opciones")) b.style.translate = `${(l.scrollLeft / Math.max(1, l.scrollWidth - l.clientWidth)) * 200}% 0`;
-  }, { capture: true, passive: true });
+  // Celular: deslizar sobre la escena cambia de área
   let toque = null;
   $("servicios").addEventListener("touchstart", (e) => { toque = e.target.closest(".detalle,.areas") ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
   $("servicios").addEventListener("touchend", (e) => {
@@ -321,15 +330,16 @@
   const vv = window.visualViewport;
   if (vv) { const subir = () => { const k = Math.max(0, innerHeight - vv.height - vv.offsetTop); chat.style.setProperty("--teclado", `${k > 80 ? k : 0}px`); chat.style.setProperty("--alto", `${vv.height}px`); }; vv.addEventListener("resize", subir); vv.addEventListener("scroll", subir); subir(); }
 
-  // Pie: silueta de la ciudad
-  {
+  // Silueta de la ciudad: en el pie y detrás del probador de páginas
+  for (const [id, pared, foco, op] of [["pieCiudad", "#10281f", "#d9b277", 0.5], ["muestraCiudad", "#c6dcc0", "#f4fbef", 0.9]]) {
+    if (!$(id)) continue;
     let n = 5, x = 0, casas = "", luces = ""; const az = () => (n = (n * 16807) % 2147483647) / 2147483647;
     while (x < 1600) {
       const w = 34 + az() * 46, h = 26 + az() * az() * 88; casas += `M${x | 0} 120V${120 - h | 0}h${w | 0}V120z`;
       for (let y = 128 - h; y < 112; y += 11) for (let q = x + 7; q < x + w - 9; q += 10) if (az() < 0.24) luces += `M${q | 0} ${y | 0}h4v5h-4z`;
       x += w + az() * 8;
     }
-    $("pieCiudad").innerHTML = `<path d="${casas}" fill="#10281f"/><path d="${luces}" fill="#d9b277" opacity=".5"/>`;
+    $(id).innerHTML = `<path d="${casas}" fill="${pared}"/><path d="${luces}" fill="${foco}" opacity="${op}"/>`;
   }
 
   // Cabecera: transparente sobre la portada

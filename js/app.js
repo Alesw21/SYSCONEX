@@ -2,7 +2,7 @@
  SysConex: catálogo, selección de servicios y solicitud por WhatsApp.
  01. DEMO_SERVICES / DEMO_SUBSERVICES: edita aquí los servicios sin Supabase.
  02. loadCatalog: lee Supabase si config.js tiene URL y clave pública.
- 03. renderAreas / renderDetalle: sección Servicios.
+ 03. renderDetalle / irA: página de cada servicio (soporte, web, camaras, redes).
  04. renderSolicitud / enviar: panel y mensaje de WhatsApp.
  05. Mini chat: botón flotante que arma el mensaje y lo abre en WhatsApp.
  ============================================================================ */
@@ -50,7 +50,11 @@
     ].map((nombre, i) => ({ id: 400 + i, servicio_id: 4, nombre })),
   ];
 
-  let services = [], subservices = [], activo = 0;
+  let services = [], subservices = [];
+  // Página de servicio: <body data-area="0..3">. En la página principal no hay área.
+  const INTERNA = document.body.hasAttribute("data-area");
+  let activo = Number(document.body.dataset.area || 0);
+  const enlaces = [...document.querySelectorAll("#nav a")];
 
   // Se usan las mismas claves de la versión anterior: nadie pierde su selección.
   const leer = (clave, defecto) => {
@@ -77,8 +81,8 @@
     } catch (_) { /* navegación privada */ }
     const n = total();
     document.querySelectorAll("[data-cuenta]").forEach((e) => { e.textContent = n; });
-    document.querySelectorAll(".area").forEach((b, i) => {
-      const c = cuenta(services[i]), e = b.querySelector(".cuenta");
+    enlaces.forEach((b) => {
+      const s = services[b.dataset.area], c = s ? cuenta(s) : 0, e = b.querySelector(".cuenta");
       e.textContent = c; e.hidden = c === 0;
     });
   }
@@ -100,29 +104,20 @@
     } catch (error) {
       console.error("Error consultando Supabase:", error);
       if (config.useDemoOnError) return [DEMO_SERVICES, DEMO_SUBSERVICES];
-      $("estado").textContent = "No pudimos cargar los servicios. Escríbenos por WhatsApp y te ayudamos.";
+      if ($("estado")) $("estado").textContent = "No pudimos cargar los servicios. Escríbenos por WhatsApp y te ayudamos.";
       return [[], []];
     }
   }
 
   // 03. SECCIÓN SERVICIOS
   const icono = (i) => `<svg class="ico" aria-hidden="true"><use href="#i-${i % 4}"/></svg>`;
-  function renderAreas() {
-    $("areas").innerHTML = services.map((s, i) => `
-      <button class="area" type="button" data-i="${i}" aria-pressed="${i === activo}">
-        ${icono(i)}<span>${esc(s.categoria || s.nombre)}</span><span class="cuenta" hidden>0</span>
-      </button>`).join("");
-    $("areas").classList.toggle("muchas", services.length !== 4);
-    // Etiquetas sobre el edificio de la portada (cuatro ambientes)
-    $("marcas").innerHTML = services.slice(0, 4).map((s, i) => `<button class="marca3d" type="button" data-i="${i}" aria-label="Ver servicios de ${esc(s.nombre)}">${icono(i)}<span>${esc(s.categoria || s.nombre)}</span></button>`).join("");
-  }
   function renderDetalle() {
+    if (!INTERNA) return;
     const s = services[activo];
     if (!s) { $("detalle").innerHTML = ""; return; }
     const con = tieneOtros(s);
     $("detalle").innerHTML = `
-      <h3>${esc(s.nombre)}</h3>
-      <p class="detalle__desc">${esc(s.descripcion)}</p>
+      <h2 class="detalle__guia">Marca lo que necesitas</h2>
       <div class="opciones" role="group" aria-label="Opciones de ${esc(s.nombre)}">
         ${opciones(s).map((o) => `<label class="op"><input type="checkbox" data-op="${esc(clave(o))}" ${elegidos.has(clave(o)) ? "checked" : ""}><span>${esc(o.nombre)}</span></label>`).join("")}
         <label class="op op--otros"><input type="checkbox" id="otrosCheck" ${con ? "checked" : ""}><span>Otro servicio</span></label>
@@ -142,29 +137,34 @@
     const x = b.left + b.width / 2 - a.right + 19, y = b.top + b.height / 2 - a.top - 19;
     v.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${x * 0.45}px,${y * 0.75}px) scale(1.25)`, opacity: 1, offset: 0.55 }, { transform: `translate(${x}px,${y}px) scale(.5)`, opacity: 0.6 }], { duration: 560, easing: "cubic-bezier(.4,0,.2,1)" }).onfinish = () => { v.remove(); d.animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" }); };
   }
-  function elegirArea(i) {
-    if (!services[i]) return;
-    activo = i;
-    $("areas").style.setProperty("--i", i);
-    document.querySelectorAll(".area").forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+  // Entre páginas de servicio no se recarga: cambia el contenido y la dirección, y la cámara 3D viaja al otro ambiente.
+  function irA(a, historial = true) {
+    const i = Number(a.dataset.area), cambia = i !== activo;
+    if (historial && cambia) history.pushState(null, "", a.getAttribute("href"));
+    activo = i; document.body.dataset.area = i;
+    enlaces.forEach((x) => (x === a ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current")));
+    $("titulo").textContent = a.dataset.titulo; $("texto").textContent = a.dataset.texto;
+    document.title = `${a.dataset.titulo} | SysConex`;
+    $("soloWeb").hidden = i !== 2;
     renderDetalle();
-    document.dispatchEvent(new CustomEvent("area", { detail: i })); // la cámara 3D viaja a ese ambiente
+    if (cambia && document.documentElement.classList.contains("mov")) [$("titulo"), $("texto"), $("detalle")].forEach((e, k) => e.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: k * 45, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" }));
+    document.dispatchEvent(new CustomEvent("area", { detail: i }));
+    scrollTo({ top: 0, behavior: "instant" });
+  }
+  const mismaPagina = (ruta) => enlaces.find((x) => x.pathname.replace(/\.html$/, "") === ruta.replace(/\.html$/, ""));
+  if (INTERNA) {
+    document.addEventListener("click", (e) => {
+      const l = e.target.closest("a[href]");
+      if (!l || e.ctrlKey || e.metaKey || e.shiftKey || e.button || l.target || l.hash || l.origin !== location.origin) return;
+      const a = mismaPagina(l.pathname);
+      if (!a) return;
+      e.preventDefault(); if ($("panel").open) $("panel").close();
+      irA(a);
+    });
+    addEventListener("popstate", () => { const a = mismaPagina(location.pathname); if (a && Number(a.dataset.area) !== activo) irA(a, false); });
   }
 
-  $("areas").addEventListener("click", (e) => {
-    const b = e.target.closest(".area");
-    if (!b) return;
-    elegirArea(Number(b.dataset.i));
-    // En celular y tablet se acomoda la pantalla para que el ambiente 3D y sus opciones se vean completos
-    if (innerWidth < 1000 && Math.abs($("servicios").getBoundingClientRect().top) > 6) $("servicios").scrollIntoView();
-  });
-  $("marcas").addEventListener("click", (e) => {
-    const b = e.target.closest(".marca3d");
-    if (!b) return;
-    elegirArea(Number(b.dataset.i));
-    $("servicios").scrollIntoView();
-    document.querySelectorAll(".area")[activo]?.focus({ preventScroll: true });
-  });
+  if (INTERNA) {
   $("detalle").addEventListener("change", (e) => {
     const s = services[activo];
     if (e.target.dataset.op) {
@@ -197,8 +197,9 @@
   $("servicios").addEventListener("touchend", (e) => {
     if (!toque) return;
     const x = e.changedTouches[0].clientX - toque[0], y = e.changedTouches[0].clientY - toque[1];
-    if (Math.abs(x) > 44 && Math.abs(x) > Math.abs(y) * 1.4) elegirArea((activo + (x < 0 ? 1 : services.length - 1)) % services.length);
+    if (Math.abs(x) > 44 && Math.abs(x) > Math.abs(y) * 1.4) { const n = enlaces.findIndex((a) => Number(a.dataset.area) === activo); irA(enlaces[(n + (x < 0 ? 1 : enlaces.length - 1)) % enlaces.length]); }
   }, { passive: true });
+  }
 
   // 04. SOLICITUD
   const X = '<svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg>';
@@ -210,7 +211,8 @@
       <h3>${esc(s.nombre)}</h3>
       ${marcadas(s).map((o) => `<div class="fila"><span>${esc(o.nombre)}</span><button class="icono" type="button" data-quitar="${esc(clave(o))}" aria-label="Quitar ${esc(o.nombre)}">${X}</button></div>`).join("")}
       ${tieneOtros(s) ? `<div class="fila"><span>Otros: ${esc(textoOtros(s).trim() || "detalle por confirmar")}</span><button class="icono" type="button" data-quitar-otros="${esc(s.id)}" aria-label="Quitar otros de ${esc(s.nombre)}">${X}</button></div>` : ""}`).join("")
-      : '<div class="vacio"><p>Todavía no marcaste ningún servicio. Elige un área y marca lo que quieres cotizar.</p><button class="btn btn--linea" type="button" data-elegir>Elegir servicios</button></div>';
+      : '<div class="vacio"><p>Todavía no marcaste ningún servicio. Entra a un servicio y marca lo que quieres cotizar.</p></div>';
+    $("lista").insertAdjacentHTML("beforeend", `<nav class="mas" aria-label="Agregar servicios">${n ? "<p>Agregar de otro servicio</p>" : ""}${enlaces.map((a) => `<a href="${a.getAttribute("href")}">${icono(a.dataset.area)}<span>${a.querySelector("span").textContent}</span></a>`).join("")}</nav>`);
   }
   function actualizar() { guardar(); renderDetalle(); renderSolicitud(); }
 
@@ -222,7 +224,6 @@
   $("panel").addEventListener("click", (e) => { if (e.target === $("panel")) $("panel").close(); });
   $("cerrar").addEventListener("click", () => $("panel").close());
   $("lista").addEventListener("click", (e) => {
-    if (e.target.closest("[data-elegir]")) { $("panel").close(); $("servicios").scrollIntoView(); return; }
     const b = e.target.closest("[data-quitar],[data-quitar-otros]");
     if (!b) return;
     if (b.hasAttribute("data-quitar")) elegidos.delete(b.dataset.quitar);
@@ -313,8 +314,7 @@
   const vv = window.visualViewport;
   if (vv) { const subir = () => { const k = Math.max(0, innerHeight - vv.height - vv.offsetTop); chat.style.setProperty("--teclado", `${k > 80 ? k : 0}px`); chat.style.setProperty("--alto", `${vv.height}px`); }; vv.addEventListener("resize", subir); vv.addEventListener("scroll", subir); subir(); }
 
-  // Pie: enlaces directos a cada servicio y silueta de la ciudad
-  document.querySelector(".pie").addEventListener("click", (e) => { const a = e.target.closest("[data-area]"); if (a) elegirArea(Number(a.dataset.area)); });
+  // Pie: silueta de la ciudad
   {
     let n = 5, x = 0, casas = "", luces = ""; const az = () => (n = (n * 16807) % 2147483647) / 2147483647;
     while (x < 1600) {
@@ -337,6 +337,6 @@
       const validas = new Set(subservices.map(clave));
       elegidos = new Set([...elegidos].filter((k) => validas.has(k)));
     }
-    renderAreas(); renderDetalle(); guardar();
+    renderDetalle(); guardar();
   })();
 })();

@@ -568,14 +568,16 @@ if (!liviano && !modesta) {
 }
 
 /* ---------- Cámara ---------- */
-const portada = document.getElementById("inicio"), servicios = document.getElementById("servicios"), marcas = [...document.querySelectorAll(".marca3d")], nosotros = document.getElementById("nosotros"), frases = [...document.querySelectorAll("#frases li")];
-let t = 0, W = 0, H = 0, activa = 0, estrecho = false;
+// Página principal: portada y "Nosotros". Páginas de servicio (<body data-area>): la cámara entra al ambiente.
+const PAGINA = document.body.hasAttribute("data-area");
+const servicios = document.getElementById("servicios"), marcas = [...document.querySelectorAll(".marca3d")], nosotros = document.getElementById("nosotros"), frases = [...document.querySelectorAll("#frases li")];
+let t = 0, W = 0, H = 0, activa = Number(document.body.dataset.area || 0), estrecho = false;
 const V3 = (...a) => new THREE.Vector3(...a);
-const vista = { pos: V3(), mira: V3(), ox: 0, oy: 0 }, meta = { pos: V3(), mira: V3(), ox: 0, oy: 0 }, A = { pos: V3(), mira: V3() }, B = { pos: V3(), mira: V3() }, C = { pos: V3(), mira: V3() };
+const vista = { pos: V3(), mira: V3(), ox: 0, oy: 0 }, meta = { pos: V3(), mira: V3(), ox: 0, oy: 0 }, A = { pos: V3(), mira: V3() }, B = { pos: V3(), mira: V3(), ox: 0, oy: 0 }, C = { pos: V3(), mira: V3() };
 let limite = 1e9, subida = 0;
 const tg = Math.tan((camara.fov * Math.PI) / 360) * 2;
 const dist = (w, h, fx, fy) => Math.max(w / (tg * (W / H) * fx), h / (tg * fy));
-const caja0 = document.getElementById("inicio"), titular = caja0.querySelector("h1"), selector = document.getElementById("areas"), titulo = servicios.querySelector("h2");
+const caja0 = document.getElementById("inicio"), titular = caja0?.querySelector("h1"), selector = document.getElementById("detalle"), titulo = document.getElementById("titulo");
 const alto = (e, base) => { const a = e.getBoundingClientRect(), b = base.getBoundingClientRect(); return [a.top - b.top, a.bottom - b.top]; };
 // En celular y tablet, el ambiente elegido siempre entra completo en el hueco libre entre la cabecera (o el título) y las pestañas,
 // aunque la persona se haya desplazado un poco.
@@ -586,7 +588,7 @@ function encajar() {
   B.ox = 0; B.oy = 0.5 - (a + h / 2) / H;
 }
 function encuadres() {
-  const sup = alto(titular, caja0)[1], inf = H;
+  const sup = titular ? alto(titular, caja0)[1] : barra.offsetHeight, inf = H;
   // A: portada
   if (TORRE) { // la torre arranca justo bajo el titular y baja hasta el borde de la pantalla
     const pxu = (W * 0.63) / T, d = H / (tg * pxu);
@@ -602,8 +604,9 @@ function encuadres() {
   // B: ambiente activo, centrado en el hueco que deja el tablero
   const c = areas[activa].centro, dB = V3(c.x < 0 ? 0.2 : 0.3, 0.1, 1).normalize();
   B.mira.copy(c);
-  if (estrecho) {
-    hueco.a = alto(titulo, servicios)[1] + 8; hueco.b = alto(selector, servicios)[0] - 8; hueco.d = TORRE ? V3(0.14, 0.09, 1).normalize() : dB;
+  if (!PAGINA) { /* solo en las páginas de servicio */ }
+  else if (estrecho) {
+    hueco.a = alto(titulo, servicios)[1] + 8; hueco.b = alto(selector, servicios)[0] + 22; hueco.d = TORRE ? V3(0.14, 0.09, 1).normalize() : dB;
     encajar();
   } else { B.pos.copy(c).addScaledVector(dB, dist(5.8, 3.6, 0.47, 0.7) + 2.4); B.ox = -0.225; B.oy = -0.03; }
   // C: la ciudad
@@ -622,7 +625,7 @@ function medir() {
   encuadres();
 }
 new ResizeObserver(medir).observe(lienzo);
-new ResizeObserver(encuadres).observe(titular); new ResizeObserver(encuadres).observe(document.getElementById("detalle"));
+for (const e of [titular, selector]) if (e) new ResizeObserver(encuadres).observe(e);
 // Si se agranda o achica la ventana en una computadora, se rearma el edificio que corresponde.
 matchMedia("(max-width:699px)").addEventListener("change", () => { if (Math.min(screen.width, screen.height) > 700) location.reload(); });
 document.addEventListener("area", (e) => { if (areas[e.detail]) { if (e.detail !== activa) viaje = t; activa = e.detail; foco.hasta = 0; encuadres(); } });
@@ -671,8 +674,7 @@ function cuadro() {
   if (!visible || document.hidden) return;
   const real = reloj.getDelta(), dt = Math.min(real, 0.12); t += Math.min(real, 0.5);
   ajustarCalidad(real);
-  let p = lim((scrollY / (servicios.offsetTop - 60)) * 1.08);
-  p = MOV ? suave(p) : p > 0.5 ? 1 : 0;
+  const p = !PAGINA ? 0 : MOV ? suave(lim((t - 0.35) / 1.5)) : 1; // entrada: del edificio completo al ambiente
   if (estrecho && p > 0) encajar();
   meta.pos.lerpVectors(A.pos, B.pos, p); meta.mira.lerpVectors(A.mira, B.mira, p);
   meta.ox = A.ox + (B.ox - A.ox) * p; meta.oy = A.oy + (B.oy - A.oy) * p;
@@ -681,8 +683,8 @@ function cuadro() {
   const fk = foco.k * p;
   if (fk > 0.002) { const d = V3().subVectors(meta.pos, meta.mira), c = meta.mira.clone().lerp(foco.p, (estrecho ? 0.12 : 0.62) * fk); meta.mira.copy(c); meta.pos.copy(c).addScaledVector(d, 1 - (estrecho ? 0.06 : 0.4) * fk); }
   // hacia la ciudad de "Nosotros"
-  const yN = nosotros.offsetTop, tramo = nosotros.offsetHeight - H;
-  let q = lim((scrollY - yN + H * 0.95) / (H * 0.95)); q = MOV ? suave(q) : q > 0.5 ? 1 : 0;
+  const yN = nosotros?.offsetTop, tramo = nosotros ? nosotros.offsetHeight - H : 1;
+  let q = !nosotros ? 0 : lim((scrollY - yN + H * 0.95) / (H * 0.95)); q = MOV ? suave(q) : q > 0.5 ? 1 : 0;
   const z = MOV ? q * 0.9 + lim((scrollY - yN) / Math.max(1, tramo)) * 3.5 : 4.4;
   ciudad.visible = q > 0.02;
   if (q) {
@@ -750,7 +752,7 @@ function cuadro() {
   marcas.forEach((m, i) => {
     v.copy(areas[i].ancla).project(camara);
     m.style.transform = `translate(${((v.x + 1) / 2) * W}px,${((1 - v.y) / 2) * H + scrollY}px) translate(-50%,-50%)`;
-    const yp = ((1 - v.y) / 2) * H, o = lim(1 - p * 4) * lim((t - (TORRE ? 2.6 : 1.4)) * 3) * lim((limite - yp) / 20);
+    const yp = ((1 - v.y) / 2) * H, o = lim(1 - q * 4) * lim((t - (TORRE ? 2.6 : 1.4)) * 3) * lim((limite - yp) / 20);
     m.style.opacity = o; m.style.visibility = o < 0.05 ? "hidden" : "visible";
   });
   comp ? comp.render(dt) : render.render(escena, camara);

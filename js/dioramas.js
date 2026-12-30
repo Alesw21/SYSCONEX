@@ -1,6 +1,6 @@
 /* Escenas 3D claras: "Cómo trabajamos" (una oficina que se prepara al desplazar) y "Contacto" (chat y camioneta).
    Comparten un solo motor de dibujo y solo trabajan mientras están a la vista. */
-import { THREE, M, luz, mat, malla, caja, cil, esf, textura, rr, fusionar, modesta, logo, nombre } from "./edificio.js?v=7";
+import { THREE, M, luz, mat, malla, caja, cil, esf, textura, rr, fusionar, modesta, logo, nombre } from "./edificio.js?v=8";
 
 const MOV = document.documentElement.classList.contains("mov"), F = "'Hanken Grotesk', sans-serif", V = "#9be28c", TINTA = "#0c1f19";
 const lim = (x, a = 0, b = 1) => Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -163,7 +163,8 @@ async function iniciar() {
   r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(1);
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = modesta ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   for (const [id, f] of [["proceso", proceso], ["contacto", contacto]]) {
-    const c = document.querySelector(`[data-obra=${id}]`), s = new THREE.Scene(), g = grupo(s), o = f(g);
+    const c = document.querySelector(`[data-obra=${id}]`); if (!c) continue;
+    const s = new THREE.Scene(), g = grupo(s), o = f(g);
     s.add(new THREE.HemisphereLight(0xffffff, 0x9fb8a5, 1.9));
     const l = new THREE.DirectionalLight(0xfff1dc, 3); l.position.set(-5, 11, 8); l.castShadow = true; l.shadow.mapSize.setScalar(modesta ? 1024 : 2048); l.shadow.radius = 4; l.shadow.normalBias = 0.035; l.shadow.bias = -0.0006; Object.assign(l.shadow.camera, { left: -9, right: 10, top: 9, bottom: -9, near: 1, far: 32 }); s.add(l);
     const p = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.26 })); p.rotation.x = -Math.PI / 2; p.position.y = id === "proceso" ? -0.37 : 0; p.receiveShadow = true; s.add(p);
@@ -174,4 +175,4 @@ async function iniciar() {
   }
   medir(); let pend; new ResizeObserver(() => { clearTimeout(pend); pend = setTimeout(medir, 120); }).observe(vistas[0].c); addEventListener("resize", () => { clearTimeout(pend); pend = setTimeout(medir, 120); });
 }
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); iniciar(); } }, { rootMargin: "1200px" }).observe(document.getElementById("proceso"));
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); iniciar(); } }, { rootMargin: document.getElementById("proceso") ? "1200px" : "150px" }).observe(document.getElementById("proceso") || document.getElementById("contacto"));

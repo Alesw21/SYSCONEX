@@ -7,8 +7,8 @@
   <title>SysConex | Soporte técnico, cámaras, redes y páginas web</title>
   <meta name="description" content="SysConex: soporte técnico, cámaras de seguridad, redes, desarrollo web y soluciones tecnológicas para empresas.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="SysConex | Soluciones tecnológicas">
-  <meta property="og:description" content="Soporte técnico, cámaras de seguridad, redes y páginas web para empresas y emprendimientos.">
+  <meta property="og:title" content="SysConex | Soporte técnico, cámaras, redes y páginas web">
+  <meta property="og:description" content="SysConex: soporte técnico, cámaras de seguridad, redes, desarrollo web y soluciones tecnológicas para empresas.">
   <meta property="og:image" content="https://sysconex.site/assets/Redes.jpg">
   <meta property="og:url" content="https://sysconex.site/">
   <link rel="canonical" href="https://sysconex.site/">
@@ -20,11 +20,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@100..125,500..700&family=Newsreader:opsz,wght@6..72,400..600&family=Bricolage+Grotesque:wght@400..700&family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
-<a class="saltar" href="#servicios">Ir a los servicios</a>
+<a class="saltar" href="#contenido">Ir al contenido</a>
 <svg hidden>
   <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3.500 20.500l1.300-4.200A8.500 8.500 0 1 1 8 19.300z"/><path d="M9 8.600c0 3.400 3 6.400 6.400 6.400l1-1.600-2.200-1.200-.9.900a5 5 0 0 1-2.400-2.400l.9-.9L10.600 7.600z"/></symbol>
   <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M4 12L20 4.500l-5 15.500-3.500-6.500zM11.500 13.500L20 4.500"/></symbol>
@@ -42,33 +42,20 @@
 <header class="cabecera" id="cabecera">
   <div class="caja barra">
     <a class="marca" href="#inicio" aria-label="SysConex, inicio"><img src="assets/sysconex-icon.png" alt="" width="40" height="40"><span>SysConex</span></a>
-    <nav class="nav" id="nav" aria-label="Navegación principal">
-      <a href="#servicios">Servicios</a><a href="#nosotros">Nosotros</a><a href="#proyectos">Proyectos</a><a href="#muestra">Prueba tu web</a><a href="#proceso">Cómo trabajamos</a><a href="#contacto">Contacto</a>
-    </nav>
+    <nav class="nav" id="nav" aria-label="Servicios"><a href="soporte.html" data-area="0" data-titulo="Soporte técnico" data-texto="Diagnóstico, mantenimiento y solución de incidencias en computadoras y laptops."><svg class="ico" aria-hidden="true"><use href="#i-0"/></svg><span>Soporte</span><b class="cuenta" hidden>0</b></a><a href="web.html" data-area="2" data-titulo="Páginas web" data-texto="Desarrollo, mantenimiento, dominios y hosting de sitios web."><svg class="ico" aria-hidden="true"><use href="#i-2"/></svg><span>Web</span><b class="cuenta" hidden>0</b></a><a href="camaras.html" data-area="1" data-titulo="Cámaras de seguridad" data-texto="Instalación, mantenimiento y configuración de cámaras de seguridad."><svg class="ico" aria-hidden="true"><use href="#i-1"/></svg><span>Cámaras</span><b class="cuenta" hidden>0</b></a><a href="redes.html" data-area="3" data-titulo="Redes y cableado" data-texto="Redes, racks, cableado, Wi-Fi, servidores y acceso remoto."><svg class="ico" aria-hidden="true"><use href="#i-3"/></svg><span>Redes</span><b class="cuenta" hidden>0</b></a></nav>
     <button class="solicitud" type="button" data-abrir-solicitud><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span class="solicitud__txt">Mi solicitud</span><span class="cuenta" data-cuenta>0</span></button>
   </div>
 </header>
 
-<main>
-  <!-- ESCENARIO: el edificio 3D (js/edificio.js) acompaña la portada y los servicios -->
+<main id="contenido">
+  <!-- ESCENARIO: el edificio 3D (js/edificio.js) acompaña la portada y "Nosotros" -->
   <div class="escenario">
     <div class="escenario__pista" aria-hidden="true"><div class="escenario__fijo"><canvas id="lienzo"></canvas></div></div>
 
     <section class="portada" id="inicio">
-      <div class="marcas" id="marcas"></div>
+      <div class="marcas" id="marcas"><a class="marca3d" href="soporte.html" data-i="0" aria-label="Ver Soporte técnico"><svg class="ico" aria-hidden="true"><use href="#i-0"/></svg><span>Soporte</span></a><a class="marca3d" href="camaras.html" data-i="1" aria-label="Ver Cámaras de seguridad"><svg class="ico" aria-hidden="true"><use href="#i-1"/></svg><span>Cámaras</span></a><a class="marca3d" href="web.html" data-i="2" aria-label="Ver Páginas web"><svg class="ico" aria-hidden="true"><use href="#i-2"/></svg><span>Web</span></a><a class="marca3d" href="redes.html" data-i="3" aria-label="Ver Redes y cableado"><svg class="ico" aria-hidden="true"><use href="#i-3"/></svg><span>Redes</span></a></div>
       <div class="caja portada__caja">
         <h1><span>Tu empresa conectada.</span> <span>Tu tecnología, resuelta.</span></h1>
-      </div>
-    </section>
-
-    <section class="servicios" id="servicios">
-      <div class="caja servicios__caja">
-        <div class="tablero">
-          <h2>Servicios para tu empresa</h2>
-          <div class="areas" id="areas" role="group" aria-label="Áreas de servicio"></div>
-          <div class="detalle" id="detalle"></div>
-          <p class="estado" id="estado" role="status"></p>
-        </div>
       </div>
     </section>
 
@@ -90,57 +77,6 @@
       </div>
     </section>
   </div>
-
-  <!-- PROYECTOS: para agregar otro, copia un bloque <li> y cambia enlace, imagen (1200 x 750) y textos -->
-  <section class="proyectos" id="proyectos">
-    <div class="caja">
-      <h2>Páginas y sistemas que hemos creado</h2>
-      <ul class="proyectos__lista">
-        <li><a class="proyecto" href="https://sigabe.sysconex.site/" target="_blank" rel="noopener">
-          <span class="proyecto__foto"><img src="assets/proyecto-sigabe.jpg" alt="Pantalla de acceso de SIGABE" width="1200" height="750" loading="lazy" decoding="async"></span>
-          <span class="proyecto__pie"><strong>SIGABE</strong><svg class="ico" aria-hidden="true"><use href="#i-fuera"/></svg><span>Buzones electrónicos de SUNAT y SUNAFIL en un solo lugar, con alertas por Telegram.</span><em>sigabe.sysconex.site<i> (se abre en otra pestaña)</i></em></span>
-        </a></li>
-        <li><a class="proyecto" href="https://detrac.sysconex.site/" target="_blank" rel="noopener">
-          <span class="proyecto__foto"><img src="assets/proyecto-detrac.jpg" alt="Pantalla de acceso de SysDetrac" width="1200" height="750" loading="lazy" decoding="async"></span>
-          <span class="proyecto__pie"><strong>SysDetrac</strong><svg class="ico" aria-hidden="true"><use href="#i-fuera"/></svg><span>Sistema contable para automatizar detracciones de varias empresas.</span><em>detrac.sysconex.site<i> (se abre en otra pestaña)</i></em></span>
-        </a></li>
-        <li><a class="proyecto" href="https://stream.sysconex.site/" target="_blank" rel="noopener">
-          <span class="proyecto__foto"><img src="assets/proyecto-stream.jpg" alt="Portada de la tienda SysStream" width="1200" height="750" loading="lazy" decoding="async"></span>
-          <span class="proyecto__pie"><strong>SysStream</strong><svg class="ico" aria-hidden="true"><use href="#i-fuera"/></svg><span>Tienda en línea con catálogo, promociones y carrito.</span><em>stream.sysconex.site<i> (se abre en otra pestaña)</i></em></span>
-        </a></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- MUESTRA: simulador de páginas web (js/muestra.js) -->
-  <section class="muestra" id="muestra">
-    <div class="caja">
-      <div class="muestra__cab">
-        <h2>Prueba cómo se vería tu página web</h2>
-        <p>Escribe el nombre de tu negocio y elige un estilo. La muestra cambia al instante.</p>
-      </div>
-      <form class="taller" id="mandos">
-        <div class="mando mando--nombre"><label for="mNombre">Nombre de tu negocio</label><input id="mNombre" maxlength="26" autocomplete="organization" placeholder="Ej.: Casa Lucía"></div>
-        <div class="visor" id="mVisor" data-vista="cel">
-          <div class="vistas" role="group" aria-label="Vista previa">
-            <label><input type="radio" name="vista" value="cel" checked><span><svg class="ico" aria-hidden="true"><use href="#i-cel"/></svg>Celular</span></label>
-            <label><input type="radio" name="vista" value="pc"><span><svg class="ico" aria-hidden="true"><use href="#i-pc"/></svg>Computadora</span></label>
-          </div>
-          <div class="ventana">
-            <div class="ventana__barra"><i></i><i></i><i></i><span id="mUrl">tunegocio.pe</span></div>
-            <div class="marco" data-sitio="pc" aria-hidden="true"></div><i class="mWa"></i>
-          </div>
-          <div class="celular"><div class="marco" data-sitio="cel" aria-hidden="true"></div><i class="mWa"></i></div>
-        </div>
-        <div class="mandos">
-          <fieldset class="mando"><legend>Rubro</legend><div class="rubros" id="mRubros"></div></fieldset>
-          <fieldset class="mando"><legend>Estilo</legend><div class="estilos" id="mEstilos"></div></fieldset>
-          <fieldset class="mando"><legend>Color</legend><div class="colores" id="mColores"></div></fieldset>
-          <a class="btn btn--oscuro" id="mPedir" href="https://wa.me/51947674095" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> Quiero una página así</a>
-        </div>
-      </form>
-    </div>
-  </section>
 
   <!-- PROCESO -->
   <section class="proceso" id="proceso">
@@ -168,7 +104,7 @@
       <div class="contacto__fila">
         <p>Solicita información, una visita técnica o una cotización sin compromiso.</p>
         <a class="numero" data-whatsapp href="https://wa.me/51947674095"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp</span><svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>
-        <a class="btn btn--claro" href="#servicios">Armar mi solicitud</a>
+        <button class="btn btn--claro" type="button" data-abrir-solicitud>Armar mi solicitud</button>
       </div>
     </div>
   </section>
@@ -181,8 +117,8 @@
         <a class="marca" href="#inicio" aria-label="SysConex, volver al inicio"><img src="assets/sysconex-icon.png" alt="" width="40" height="40"><span>SysConex</span></a>
         <p>Soporte técnico, cámaras de seguridad, redes y páginas web para empresas y emprendimientos.</p>
       </div>
-      <nav aria-labelledby="pieServ"><h2 id="pieServ">Servicios</h2><a href="#servicios" data-area="0">Soporte técnico</a><a href="#servicios" data-area="1">Cámaras de seguridad</a><a href="#servicios" data-area="2">Páginas web</a><a href="#servicios" data-area="3">Redes y cableado</a></nav>
-      <nav aria-labelledby="pieEmp"><h2 id="pieEmp">Conócenos</h2><a href="#nosotros">Nosotros</a><a href="#proyectos">Proyectos</a><a href="#proceso">Cómo trabajamos</a><a href="#muestra">Prueba tu web</a></nav>
+      <nav aria-labelledby="pieServ"><h2 id="pieServ">Servicios</h2><a href="soporte.html">Soporte técnico</a><a href="web.html">Páginas web</a><a href="camaras.html">Cámaras de seguridad</a><a href="redes.html">Redes y cableado</a></nav>
+      <nav aria-labelledby="pieEmp"><h2 id="pieEmp">Conócenos</h2><a href="#nosotros">Nosotros</a><a href="#proceso">Cómo trabajamos</a><a href="web.html#proyectos">Proyectos</a><a href="web.html#muestra">Prueba tu web</a></nav>
       <div class="pie__contacto"><h2>Contacto</h2><p>Atención previa coordinación</p><button class="btn btn--linea" type="button" data-chat><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> Escríbenos</button></div>
     </div>
   </div>
@@ -210,12 +146,11 @@
   <form class="chat__pie" id="chatForm"><input id="chatTexto" type="text" maxlength="600" autocomplete="off" enterkeyhint="send" aria-label="Escribe tu mensaje" placeholder="Escribe tu mensaje"><button type="submit" aria-label="Enviar por WhatsApp"><svg class="ico" aria-hidden="true"><use href="#i-enviar"/></svg></button></form>
 </section>
 
-<script src="js/config.js?v=7"></script>
-<script src="js/app.js?v=7"></script>
-<script src="js/muestra.js?v=7"></script>
+<script src="js/config.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 <script type="module">
   // Si el equipo no soporta 3D, queda una fotografía de fondo.
-  import("./js/edificio.js?v=7").then(() => import("./js/dioramas.js?v=7")).catch((e) => { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); });
+  import("./js/edificio.js?v=8").then(() => import("./js/dioramas.js?v=8")).catch((e) => { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); });
 </script>
 </body>
 </html>

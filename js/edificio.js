@@ -16,7 +16,13 @@ const liviano = matchMedia("(pointer:coarse)").matches;
 const FONDO = 0x07120f;
 
 const render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: "high-performance" });
-render.setPixelRatio(Math.min(devicePixelRatio, liviano ? 1.6 : 1.75));
+// En celular la calidad solo cambia de nitidez: no hay que rehacer materiales a mitad de una animación (eso la congelaba).
+const NITIDEZ = [1.4, 1.15, 0.95, 0.8]; let nivel = 0;
+// El iPhone en ahorro de batería dibuja a 30 por decisión propia: ahí bajar más la nitidez no ayuda.
+const PISO = liviano && /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 1 : 3;
+if (liviano) try { nivel = Math.min(PISO, Number(sessionStorage.getItem("nivel")) || 0); } catch {}
+const nitidez = () => Math.min(devicePixelRatio, liviano ? NITIDEZ[nivel] : 1.75);
+render.setPixelRatio(nitidez());
 render.toneMapping = THREE.ACESFilmicToneMapping;
 render.toneMappingExposure = 1.12;
 render.shadowMap.enabled = true;
@@ -559,7 +565,8 @@ function aligerar() {
   cielo.intensity = 1.5; luna.shadow.intensity = 0.7; areas.forEach((a) => { a.s.shadow.intensity = 0.6; });
   render.shadowMap.type = THREE.BasicShadowMap; render.shadowMap.needsUpdate = true;
 }
-if (modesta) { render.setPixelRatio(1); aligerar(); }
+if (modesta && !liviano) render.setPixelRatio(1);
+if (modesta || liviano) aligerar();
 if (!liviano && !modesta) {
   comp = new EffectComposer(render, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
   comp.addPass(new RenderPass(escena, camara));
@@ -618,7 +625,8 @@ function medir() {
   W = lienzo.clientWidth; H = lienzo.clientHeight;
   estrecho = W < 1000;
   // En gráficas modestas se limita la cantidad de puntos por cuadro para que las pantallas grandes sigan fluidas
-  if (ligera) render.setPixelRatio(Math.min(nivel >= 3 ? 0.8 : 1, Math.max(0.7, Math.sqrt(1.35e6 / Math.max(1, W * H)))));
+  if (liviano) render.setPixelRatio(nitidez());
+  else if (ligera) render.setPixelRatio(Math.min(nivel >= 3 ? 0.8 : 1, Math.max(0.7, Math.sqrt(1.35e6 / Math.max(1, W * H)))));
   render.setSize(W, H, false);
   comp?.setPixelRatio(render.getPixelRatio()); comp?.setSize(W, H);
   camara.aspect = W / H;
@@ -657,9 +665,16 @@ let visible = true, ultimo = 0, primero = true;
 const orden = TORRE ? [3, 2, 1, 0] : [1, 0, 2, 3], PASO = TORRE ? 0.42 : 0.28; // orden en que se encienden los ambientes
 
 // Si el equipo va lento, baja la resolución y luego los efectos hasta lograr fluidez.
-let muestras = [], nivel = 0;
+let muestras = [];
 function ajustarCalidad(d) {
-  if (d > 0.6 || nivel >= 3) return;
+  if (d > 0.6 || nivel >= PISO) return;
+  if (liviano) { // decide en un tercio de segundo y lo recuerda para las demás páginas
+    muestras.push(d); if (muestras.length < 14) return;
+    const m = muestras.sort((a, b) => a - b)[7]; muestras = [];
+    if (m < 0.0215) return;
+    nivel = Math.min(PISO, nivel + (m > 0.034 ? 2 : 1)); try { sessionStorage.setItem("nivel", nivel); } catch {}
+    medir(); return;
+  }
   muestras.push(d);
   if (muestras.length < 24) return;
   const m = muestras.sort((a, b) => a - b)[12]; muestras = [];
@@ -760,7 +775,7 @@ function cuadro() {
 }
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) reloj.getDelta(); }).observe(lienzo);
 
-export { THREE, fusionar, modesta, logo, nombre, M, luz, mat, malla, caja, cil, esf, textura, rr };
+export { THREE, fusionar, modesta, liviano, nitidez, PISO, logo, nombre, M, luz, mat, malla, caja, cil, esf, textura, rr };
 document.fonts.load("700 100px Saira").finally(() => {
   // Los textos de pantallas y letreros se redibujan si la fuente llegó después.
   const c = nombre.image.getContext("2d"); c.clearRect(0, 0, 1400, 300); c.fillStyle = "#fff"; c.fillText("SysConex", 700, 162); nombre.needsUpdate = true; pintarLetrero();
@@ -768,7 +783,8 @@ document.fonts.load("700 100px Saira").finally(() => {
   // Los focos proyectan sombra desde el primer cuadro aunque empiecen apagados.
   areas.forEach((a) => { a.s.intensity = a.fuerza; });
   render.shadowMap.needsUpdate = true;
-  render.compile(escena, camara);
-  render.setAnimationLoop(cuadro);
+  // Los materiales se preparan en segundo plano y la animación empieza cuando ya están listos.
+  const empezar = () => { reloj.getDelta(); render.setAnimationLoop(cuadro); };
+  render.compileAsync(escena, camara).then(empezar, empezar);
 });
 

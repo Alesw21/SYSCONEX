@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@100..125,500..700&family=Newsreader:opsz,wght@6..72,400..600&family=Bricolage+Grotesque:wght@400..700&family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=14">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body class="interna" data-area="1">
@@ -161,12 +161,12 @@
   <form class="chat__pie" id="chatForm"><input id="chatTexto" type="text" maxlength="600" autocomplete="off" enterkeyhint="send" aria-label="Escribe tu mensaje" placeholder="Escribe tu mensaje"><button type="submit" aria-label="Enviar por WhatsApp"><svg class="ico" aria-hidden="true"><use href="#i-enviar"/></svg></button></form>
 </section>
 
-<script src="js/config.js?v=13"></script>
-<script src="js/app.js?v=13"></script>
-<script src="js/muestra.js?v=13"></script>
+<script src="js/config.js?v=14"></script>
+<script src="js/app.js?v=14"></script>
+<script src="js/muestra.js?v=14"></script>
 <script type="module">
   // Si el equipo no soporta 3D, queda una fotografía de fondo.
-  import("./js/edificio.js?v=13").then(() => import("./js/dioramas.js?v=13")).catch((e) => { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); });
+  import("./js/edificio.js?v=14").then(() => import("./js/dioramas.js?v=14")).catch((e) => { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); });
 </script>
 </body>
 </html>

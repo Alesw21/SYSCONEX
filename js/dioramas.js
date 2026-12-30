@@ -1,7 +1,7 @@
 /* Escenas 3D: "Cómo trabajamos" (una oficina que se prepara al desplazar), "Contacto" (chat y camioneta)
    y "Proyectos" (un estudio con las páginas en pantalla).
    Comparten un solo motor de dibujo y solo trabajan mientras están a la vista. */
-import { THREE, M, luz, mat, malla, caja, cil, esf, textura, rr, fusionar, modesta, logo, nombre } from "./edificio.js?v=13";
+import { THREE, M, luz, mat, malla, caja, cil, esf, textura, rr, fusionar, modesta, liviano, nitidez, PISO, logo, nombre } from "./edificio.js?v=14";
 
 const MOV = document.documentElement.classList.contains("mov"), F = "'Hanken Grotesk', sans-serif", V = "#9be28c", TINTA = "#0c1f19";
 const lim = (x, a = 0, b = 1) => Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -289,20 +289,20 @@ function estudio(g) {
 }
 
 /* ---------- Motor compartido ---------- */
-let r, vistas = [], corre = false, ultimo = 0, W2 = 0, H2 = 0; const reloj = new THREE.Clock();
+const ligera = modesta || liviano; let r, vistas = [], par = 0, lentos = [], tope = 1, corre = false, ultimo = 0, W2 = 0, H2 = 0; const reloj = new THREE.Clock();
 function medir() {
   for (const v of vistas) {
     const a = v.c.getBoundingClientRect(), b = v.hueco.getBoundingClientRect();
     if (!a.width || !a.height) { v.w = 0; continue; }
     // En gráficas modestas se limita la cantidad de puntos por cuadro
-    const e = Math.min(modesta ? Math.min(1, Math.sqrt(1.05e6 / (a.width * a.height))) : 1.5, devicePixelRatio);
+    const e = liviano ? Math.max(0.9, Math.min(nitidez(), 1.25) * tope) : Math.min(modesta ? Math.min(1, Math.sqrt(1.05e6 / (a.width * a.height))) : 1.5, devicePixelRatio);
     v.w = Math.round(a.width * e); v.h = Math.round(a.height * e); v.c.width = v.w; v.c.height = v.h; v.k.aspect = v.w / v.h;
     // La escena llena la sección, pero lo principal queda centrado en el hueco que deja el texto
     v.fw = Math.min(1, b.width / a.width); v.fh = Math.min(1, b.height / a.height);
     v.k.setViewOffset(v.w, v.h, ((a.left + a.width / 2) - (b.left + b.width / 2)) * e, ((a.top + a.height / 2) - (b.top + b.height / 2)) * e, v.w, v.h);
   }
   W2 = Math.max(...vistas.map((v) => v.w)); H2 = Math.max(...vistas.map((v) => v.h)); if (W2 && H2) r.setSize(W2, H2, false);
-  vistas.forEach((v) => dibuja(v, 0.016));
+  vistas.forEach((v) => { r.shadowMap.needsUpdate = true; dibuja(v, 0.016); });
 }
 const dir = new THREE.Vector3();
 function dibuja(v, dt) {
@@ -316,24 +316,30 @@ function dibuja(v, dt) {
 function ciclo(ms) {
   if (!vistas.some((v) => v.ve)) { corre = false; return; }
   requestAnimationFrame(ciclo);
-  if (ms - ultimo < (modesta ? 30 : 15)) return; ultimo = ms;
-  const dt = Math.min(0.05, reloj.getDelta()); for (const v of vistas) if (v.ve) dibuja(v, dt);
+  if (ms - ultimo < (liviano ? 10 : modesta ? 30 : 15)) return; ultimo = ms;
+  const real = reloj.getDelta(), dt = Math.min(0.12, real);
+  if (liviano) {
+    r.shadowMap.needsUpdate = ++par % 2 === 0; // las sombras se recalculan un cuadro sí y otro no
+    if (real < 0.6 && tope > (PISO < 3 ? 0.9 : 0.65)) { lentos.push(real); if (lentos.length > 14) { const m = lentos.sort((a, b) => a - b)[7]; lentos = []; if (m > 0.0215) { tope *= m > 0.034 ? 0.7 : 0.84; medir(); return; } } }
+  }
+  for (const v of vistas) if (v.ve) dibuja(v, dt);
 }
 async function iniciar() {
   await Promise.all([icono.decode().catch(() => {}), document.fonts.load("700 50px 'Hanken Grotesk'"), document.fonts.load("700 50px Saira")]);
   r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(1);
-  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = modesta ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = ligera ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   for (const [id, f] of [["proceso", proceso], ["contacto", contacto], ["estudio", estudio]]) {
     const c = document.querySelector(`[data-obra=${id}]`); if (!c) continue;
     const s = new THREE.Scene(), g = grupo(s), o = f(g);
     s.add(new THREE.HemisphereLight(0xffffff, 0x9fb8a5, o.luz ? 0.95 : 1.9));
-    const l = new THREE.DirectionalLight(0xfff1dc, o.luz ?? 3); l.position.set(-5, 11, 8); l.castShadow = true; l.shadow.mapSize.setScalar(modesta ? 1024 : 2048); l.shadow.radius = 4; l.shadow.normalBias = 0.035; l.shadow.bias = -0.0006; Object.assign(l.shadow.camera, { left: -9, right: 10, top: 9, bottom: -9, near: 1, far: 32 }); s.add(l);
+    const l = new THREE.DirectionalLight(0xfff1dc, o.luz ?? 3); l.position.set(-5, 11, 8); l.castShadow = true; l.shadow.mapSize.setScalar(ligera ? 1024 : 2048); l.shadow.radius = 4; l.shadow.normalBias = 0.035; l.shadow.bias = -0.0006; Object.assign(l.shadow.camera, { left: -9, right: 10, top: 9, bottom: -9, near: 1, far: 32 }); s.add(l);
     const p = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.26 })); p.rotation.x = -Math.PI / 2; p.position.y = id === "proceso" ? -0.35 : 0.034; p.receiveShadow = true; if (id !== "estudio") s.add(p);
-    if (modesta) { const n = new Map(); s.traverse((q) => { const m = q.material; if (!q.isMesh || !m.isMeshStandardMaterial) return; if (!n.has(m)) n.set(m, new THREE.MeshLambertMaterial({ color: m.color, map: m.map, flatShading: m.flatShading, side: m.side })); q.material = n.get(m); }); }
+    if (ligera) { const n = new Map(); s.traverse((q) => { const m = q.material; if (!q.isMesh || !m.isMeshStandardMaterial) return; if (!n.has(m)) n.set(m, new THREE.MeshLambertMaterial({ color: m.color, map: m.map, flatShading: m.flatShading, side: m.side })); q.material = n.get(m); }); }
     const v = { c, s, o, x: c.getContext("2d"), k: new THREE.PerspectiveCamera(20, 1, 2, 220), mira: new THREE.Vector3(...o.mira), ve: false, hueco: c.closest("section").querySelector(".hueco") }; if (o.niebla) { s.fog = new THREE.Fog(o.niebla, 30, 80); s.background = new THREE.Color(o.niebla); }; vistas.push(v);
     if (MOV) new IntersectionObserver(([e]) => { if (v.ve === e.isIntersecting) return; v.ve = e.isIntersecting; if (v.ve) { o.reinicia?.(); if (!corre) { corre = true; reloj.getDelta(); requestAnimationFrame(ciclo); } } }, { threshold: id === "contacto" ? 0.3 : 0 }).observe(c);
-    await new Promise((q) => setTimeout(q, 30));
+    await r.compileAsync(s, v.k).catch(() => {}); await new Promise((q) => setTimeout(q, 30));
   }
+  if (liviano) r.shadowMap.autoUpdate = false;
   medir(); let pend; new ResizeObserver(() => { clearTimeout(pend); pend = setTimeout(medir, 120); }).observe(vistas[0].c.closest("section")); addEventListener("resize", () => { clearTimeout(pend); pend = setTimeout(medir, 120); });
 }
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); iniciar(); } }, { rootMargin: "1200px" }).observe(document.getElementById("proceso") || document.getElementById("proyectos"));

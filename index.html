@@ -20,13 +20,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@100..125,500..700&family=Newsreader:opsz,wght@6..72,400..600&family=Bricolage+Grotesque:wght@400..700&family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <a class="saltar" href="#servicios">Ir a los servicios</a>
 <svg hidden>
   <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3.500 20.500l1.300-4.200A8.500 8.500 0 1 1 8 19.300z"/><path d="M9 8.600c0 3.400 3 6.400 6.400 6.400l1-1.600-2.200-1.200-.9.900a5 5 0 0 1-2.400-2.400l.9-.9L10.600 7.600z"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M4 12L20 4.500l-5 15.500-3.500-6.500zM11.500 13.500L20 4.500"/></symbol>
   <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l.8.8L6.300 5.200M4 12l.8.8 1.500-1.600M4 18l.8.8 1.500-1.600"/></symbol>
   <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -57,12 +58,6 @@
       <div class="marcas" id="marcas"></div>
       <div class="caja portada__caja">
         <h1><span>Tu empresa conectada.</span> <span>Tu tecnología, resuelta.</span></h1>
-        <div class="portada__pie">
-        <div class="acciones">
-          <a class="btn" href="#servicios">Armar mi solicitud <svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>
-          <a class="btn btn--linea" data-whatsapp href="https://wa.me/51947674095"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> <span><span class="solo-ancho">Hablar por </span>WhatsApp</span></a>
-        </div>
-        </div>
       </div>
     </section>
 
@@ -161,12 +156,19 @@
 <footer class="pie">
   <div class="caja">
     <div class="pie__fila">
-      <nav aria-label="Pie de página"><a href="#servicios">Servicios</a><a href="#nosotros">Nosotros</a><a href="#muestra">Prueba tu web</a><a href="#proceso">Cómo trabajamos</a></nav>
-      <p>Atención previa coordinación<br><a data-whatsapp href="https://wa.me/51947674095">Escríbenos por WhatsApp</a></p>
-      <small>© <span id="anio">2026</span> SysConex. Todos los derechos reservados.</small>
+      <div class="pie__marca">
+        <a class="marca" href="#inicio" aria-label="SysConex, volver al inicio"><img src="assets/sysconex-icon.png" alt="" width="40" height="40"><span>SysConex</span></a>
+        <p>Soporte técnico, cámaras de seguridad, redes y páginas web para empresas y emprendimientos.</p>
+      </div>
+      <nav aria-labelledby="pieServ"><h2 id="pieServ">Servicios</h2><a href="#servicios" data-area="0">Soporte técnico</a><a href="#servicios" data-area="1">Cámaras de seguridad</a><a href="#servicios" data-area="2">Páginas web</a><a href="#servicios" data-area="3">Redes y cableado</a></nav>
+      <nav aria-labelledby="pieEmp"><h2 id="pieEmp">Conócenos</h2><a href="#nosotros">Nosotros</a><a href="#proceso">Cómo trabajamos</a><a href="#muestra">Prueba tu web</a></nav>
+      <div class="pie__contacto"><h2>Contacto</h2><p>Atención previa coordinación</p><button class="btn btn--linea" type="button" data-chat><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> Escríbenos</button></div>
     </div>
   </div>
-  <svg class="pie__nombre" viewBox="0 0 1000 178" aria-hidden="true"><text x="500" y="172" text-anchor="middle" textLength="970" lengthAdjust="spacingAndGlyphs">SysConex</text></svg>
+  <div class="pie__base">
+    <svg class="pie__ciudad" id="pieCiudad" viewBox="0 0 1600 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="caja"><small>© <span id="anio">2026</span> SysConex. Todos los derechos reservados.</small></div>
+  </div>
 </footer>
 
 <dialog class="panel" id="panel" aria-labelledby="panelTitulo">
@@ -179,12 +181,20 @@
   </div>
 </dialog>
 
-<script src="js/config.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
-<script src="js/muestra.js?v=4"></script>
+<!-- MINI CHAT: arma el mensaje y lo abre en WhatsApp -->
+<button class="burbuja" id="burbuja" type="button" data-chat aria-expanded="false" aria-controls="chat" aria-label="Escríbenos por WhatsApp"><svg class="ico burbuja__wa" aria-hidden="true"><use href="#i-wa"/></svg><svg class="ico burbuja__x" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+<section class="chat" id="chat" role="dialog" aria-label="Escríbenos por WhatsApp" hidden>
+  <div class="chat__cab"><img src="assets/sysconex-icon.png" alt="" width="42" height="42"><p><b>SysConex</b><span>Te respondemos por WhatsApp</span></p><button class="icono" id="chatCerrar" type="button" aria-label="Cerrar chat"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+  <div class="chat__hilo" id="chatHilo" role="log" aria-live="polite"></div>
+  <form class="chat__pie" id="chatForm"><input id="chatTexto" type="text" maxlength="600" autocomplete="off" enterkeyhint="send" aria-label="Escribe tu mensaje" placeholder="Escribe tu mensaje"><button type="submit" aria-label="Enviar por WhatsApp"><svg class="ico" aria-hidden="true"><use href="#i-enviar"/></svg></button></form>
+</section>
+
+<script src="js/config.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/muestra.js?v=5"></script>
 <script type="module">
   // Si el equipo no soporta 3D, queda una fotografía de fondo.
-  import("./js/edificio.js?v=4").then(() => import("./js/dioramas.js?v=4")).catch((e) => { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); });
+  import("./js/edificio.js?v=5").then(() => import("./js/dioramas.js?v=5")).catch((e) => { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); });
 </script>
 </body>
 </html>

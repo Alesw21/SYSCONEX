@@ -4,6 +4,7 @@
  02. loadCatalog: lee Supabase si config.js tiene URL y clave pública.
  03. renderAreas / renderDetalle: sección Servicios.
  04. renderSolicitud / enviar: panel y mensaje de WhatsApp.
+ 05. Mini chat: botón flotante que arma el mensaje y lo abre en WhatsApp.
  ============================================================================ */
 (() => {
   "use strict";
@@ -130,8 +131,7 @@
         <label for="otrosTexto">Describe el trabajo que necesitas</label>
         <textarea id="otrosTexto" maxlength="1200" placeholder="Ej.: instalar un software especializado, revisar un servidor">${esc(textoOtros(s))}</textarea>
       </div>
-      <div class="avance" aria-hidden="true"><i></i></div>
-      <button class="btn" type="button" data-abrir-solicitud>Ver mi solicitud <span class="cuenta" data-cuenta>${total()}</span></button>`;
+      <div class="avance" aria-hidden="true"><i></i></div>`;
   }
   // La opción marcada vuela hasta "Mi solicitud"
   function volar(op) {
@@ -251,6 +251,79 @@
     a.href = whatsapp("Hola, deseo información sobre los servicios de SysConex. ¿Podrían orientarme?");
     a.target = "_blank"; a.rel = "noopener noreferrer";
   });
+
+  // 05. MINI CHAT
+  const TEMAS = [
+    ["Soporte técnico", "Necesito soporte técnico", "¿Qué equipo tienes y qué problema presenta?"],
+    ["Cámaras", "Necesito cámaras de seguridad", "¿Es para casa o negocio? ¿Cuántas cámaras tienes en mente?"],
+    ["Página web", "Quiero una página web", "¿A qué se dedica tu negocio y qué te gustaría mostrar?"],
+    ["Redes y Wi-Fi", "Necesito ayuda con mi red", "¿Es una instalación nueva o una falla? Cuéntanos qué sucede."],
+  ];
+  const chat = $("chat"), hilo = $("chatHilo"), campo = $("chatTexto"), mov = document.documentElement.classList.contains("mov");
+  let tema = "", espera = 0;
+  const globo = (html, mio) => {
+    const d = document.createElement("div"); d.className = mio ? "globo globo--mio" : "globo"; d.innerHTML = html;
+    hilo.append(d); hilo.scrollTop = hilo.scrollHeight; return d;
+  };
+  function responder(html, luego) {
+    clearTimeout(espera); hilo.querySelector(".globo--puntos")?.remove();
+    if (!mov) { globo(html); luego?.(); return; }
+    const p = globo("<i></i><i></i><i></i>"); p.classList.add("globo--puntos"); p.setAttribute("aria-hidden", "true");
+    espera = setTimeout(() => { p.remove(); globo(html); luego?.(); hilo.scrollTop = hilo.scrollHeight; }, 650);
+  }
+  function ponerTemas() {
+    hilo.querySelector(".temas")?.remove();
+    const d = document.createElement("div"), n = total(); d.className = "temas";
+    d.innerHTML = (n ? `<button type="button" data-tema="solicitud">Enviar mi solicitud (${n})</button>` : "") + TEMAS.map((x, i) => `<button type="button" data-tema="${i}">${x[0]}</button>`).join("");
+    hilo.append(d);
+  }
+  function abrirChat(si) {
+    if (si === !chat.hidden) return;
+    chat.hidden = !si; $("burbuja").setAttribute("aria-expanded", si); $("burbuja").setAttribute("aria-label", si ? "Cerrar chat" : "Escríbenos por WhatsApp");
+    if (!si) { $("burbuja").focus({ preventScroll: true }); return; }
+    if (!hilo.children.length) { globo("Hola, ¿en qué te ayudamos?"); ponerTemas(); }
+    else if (hilo.querySelector(".temas")) ponerTemas();
+    // En celular no se abre el teclado hasta que la persona toque el campo
+    (matchMedia("(pointer:fine)").matches ? campo : $("chatCerrar")).focus({ preventScroll: true });
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-chat]")) abrirChat(chat.hidden); });
+  $("chatCerrar").addEventListener("click", () => abrirChat(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !chat.hidden && !$("panel").open) abrirChat(false); });
+  hilo.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tema]");
+    if (!b) return;
+    if (b.dataset.tema === "solicitud") { $("enviar").disabled = false; $("enviar").click(); return; }
+    const x = TEMAS[b.dataset.tema]; tema = x[1];
+    hilo.querySelector(".temas").remove();
+    globo(x[1], true); responder(x[2]);
+    if (matchMedia("(pointer:fine)").matches) campo.focus();
+  });
+  $("chatForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const txt = campo.value.trim();
+    if (!txt && !tema) { campo.focus(); return; }
+    const url = whatsapp(["Hola, SysConex.", tema && `${tema}.`, txt].filter(Boolean).join("\n"));
+    window.open(url, "_blank", "noopener,noreferrer");
+    hilo.querySelector(".temas")?.remove();
+    if (txt) globo(esc(txt), true);
+    campo.value = ""; tema = "";
+    responder(`Tu mensaje está listo en WhatsApp: solo falta que toques enviar. <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>`);
+  });
+  // El chat sube con el teclado del celular
+  const vv = window.visualViewport;
+  if (vv) { const subir = () => { const k = Math.max(0, innerHeight - vv.height - vv.offsetTop); chat.style.setProperty("--teclado", `${k > 80 ? k : 0}px`); chat.style.setProperty("--alto", `${vv.height}px`); }; vv.addEventListener("resize", subir); vv.addEventListener("scroll", subir); subir(); }
+
+  // Pie: enlaces directos a cada servicio y silueta de la ciudad
+  document.querySelector(".pie").addEventListener("click", (e) => { const a = e.target.closest("[data-area]"); if (a) elegirArea(Number(a.dataset.area)); });
+  {
+    let n = 5, x = 0, casas = "", luces = ""; const az = () => (n = (n * 16807) % 2147483647) / 2147483647;
+    while (x < 1600) {
+      const w = 34 + az() * 46, h = 26 + az() * az() * 88; casas += `M${x | 0} 120V${120 - h | 0}h${w | 0}V120z`;
+      for (let y = 128 - h; y < 112; y += 11) for (let q = x + 7; q < x + w - 9; q += 10) if (az() < 0.24) luces += `M${q | 0} ${y | 0}h4v5h-4z`;
+      x += w + az() * 8;
+    }
+    $("pieCiudad").innerHTML = `<path d="${casas}" fill="#10281f"/><path d="${luces}" fill="#d9b277" opacity=".5"/>`;
+  }
 
   // Cabecera: transparente sobre la portada
   const cab = () => $("cabecera").classList.toggle("fija", scrollY > 24);

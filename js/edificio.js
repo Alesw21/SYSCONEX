@@ -560,7 +560,7 @@ const vista = { pos: V3(), mira: V3(), ox: 0, oy: 0 }, meta = { pos: V3(), mira:
 let limite = 1e9, subida = 0;
 const tg = Math.tan((camara.fov * Math.PI) / 360) * 2;
 const dist = (w, h, fx, fy) => Math.max(w / (tg * (W / H) * fx), h / (tg * fy));
-const caja0 = document.getElementById("inicio"), titular = caja0.querySelector("h1"), bloque = caja0.querySelector(".portada__pie"), selector = document.getElementById("areas"), titulo = servicios.querySelector("h2");
+const caja0 = document.getElementById("inicio"), titular = caja0.querySelector("h1"), selector = document.getElementById("areas"), titulo = servicios.querySelector("h2");
 const alto = (e, base) => { const a = e.getBoundingClientRect(), b = base.getBoundingClientRect(); return [a.top - b.top, a.bottom - b.top]; };
 // En celular y tablet, el ambiente elegido siempre entra completo en el hueco libre entre la cabecera (o el título) y las pestañas,
 // aunque la persona se haya desplazado un poco.
@@ -571,15 +571,15 @@ function encajar() {
   B.ox = 0; B.oy = 0.5 - (a + h / 2) / H;
 }
 function encuadres() {
-  const sup = alto(titular, caja0)[1], inf = alto(bloque, caja0)[0];
+  const sup = alto(titular, caja0)[1], inf = H;
   // A: portada
-  if (TORRE) { // la torre arranca justo bajo el titular y se pierde tras los botones
+  if (TORRE) { // la torre arranca justo bajo el titular y baja hasta el borde de la pantalla
     const pxu = (W * 0.63) / T, d = H / (tg * pxu);
     A.mira.set(0.25, yT + 2.35 - (H / 2 - sup - 14) / pxu, 0.6);
     A.pos.copy(A.mira).addScaledVector(V3(0.46, 0.07, 1).normalize(), d + 1.5);
-    A.ox = A.oy = 0; limite = inf - 44; subida = Math.max(0, A.mira.y - 2.2);
+    A.ox = A.oy = 0; limite = inf - 60; subida = Math.max(0, A.mira.y - 2.2);
   } else {
-    const dA = V3(0.5, 0.2, 1).normalize(), desde = alto(bloque, caja0)[1] + 26, libre = Math.max(180, H - desde - 36);
+    const dA = V3(0.5, 0.2, 1).normalize(), desde = sup + 30, libre = Math.max(180, H - desde - 36);
     A.mira.set(0.2, 3.55, 0.6);
     A.pos.copy(A.mira).addScaledVector(dA, estrecho ? dist(14.6, 11.6, 1, Math.max(0.3, (libre / H) * 1.2)) : dist(14.8, 11.8, 0.6, 0.94));
     A.ox = estrecho ? 0 : -0.2; A.oy = estrecho ? 0.5 - (desde + libre / 2) / H : -0.025;

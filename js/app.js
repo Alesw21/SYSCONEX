@@ -232,9 +232,16 @@
     $("lista").focus();
   });
   $("limpiar").addEventListener("click", () => {
-    if (!confirm("¿Eliminar todos los servicios de tu solicitud?")) return;
+    const n = total();
+    $("avisoTexto").textContent = n === 1 ? "Se quitará el servicio que marcaste." : `Se quitarán los ${n} servicios que marcaste.`;
+    $("aviso").showModal();
+  });
+
+  $("avisoNo").addEventListener("click", () => $("aviso").close());
+  $("aviso").addEventListener("click", (e) => { if (e.target === $("aviso")) $("aviso").close(); });
+  $("avisoSi").addEventListener("click", () => {
     elegidos.clear(); otros = {};
-    actualizar();
+    actualizar(); $("aviso").close(); $("lista").focus();
   });
 
   const whatsapp = (msj) => `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(msj)}`;

@@ -1,105 +1,177 @@
-/* Ilustraciones 3D de "Cómo trabajamos" y "Contacto".
-   Se dibujan una sola vez, cuando el visitante se acerca, y quedan como imagen (no gastan batería). */
-import { THREE, M, luz, mat, malla, caja, cil, esf, textura, rr, camioneta } from "./edificio.js";
+/* Escenas 3D claras: "Cómo trabajamos" (una oficina que se prepara al desplazar) y "Contacto" (chat y camioneta).
+   Comparten un solo motor de dibujo y solo trabajan mientras están a la vista. */
+import { THREE, M, luz, mat, malla, caja, cil, esf, textura, rr, fusionar, modesta, logo, nombre } from "./edificio.js?v=3";
 
-const F = "'Hanken Grotesk', sans-serif", V = "#9be28c", TINTA = "#0c1f19";
+const MOV = document.documentElement.classList.contains("mov"), F = "'Hanken Grotesk', sans-serif", V = "#9be28c", TINTA = "#0c1f19";
+const lim = (x, a = 0, b = 1) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+const suave = (x) => x * x * (3 - 2 * x), frena = (x) => 1 - Math.pow(1 - x, 3);
+const salta = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2)); // entra con un pequeño rebote
 const icono = new Image(); icono.src = "assets/sysconex-icon.png";
-
+const grupo = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+const escala = (g, k) => { g.visible = k > 0.001; if (g.visible) g.scale.setScalar(k); };
+const cartel = (p, w, h, map, x = 0, y = 0, z = 0) => { const o = malla(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, toneMapped: false, transparent: true }), p, x, y, z); o.castShadow = o.receiveShadow = false; return o; };
 function partir(c, txt, max) { const l = []; let a = ""; for (const p of txt.split(" ")) { if (c.measureText(a + p).width > max && a) { l.push(a.trim()); a = ""; } a += p + " "; } l.push(a.trim()); return l; }
-const pChat = (mensajes) => textura(600, 1220, (c, w, h) => {
-  rr(c, 0, 0, w, h, 0, "#e7eee3"); rr(c, 0, 0, w, 172, 0, "#17342a");
-  c.drawImage(icono, 34, 70, 76, 76); c.fillStyle = "#fff"; c.font = `700 40px ${F}`; c.fillText("SysConex", 132, 106); c.fillStyle = "#a9d8a0"; c.font = `400 28px ${F}`; c.fillText("Soluciones tecnológicas", 132, 142);
-  let y = 214;
-  mensajes.forEach(([yo, txt]) => {
-    c.font = `500 35px ${F}`; const l = partir(c, txt, 390), an = Math.max(...l.map((x) => c.measureText(x).width)) + 56, al = l.length * 45 + 42, x = yo ? w - an - 28 : 28;
-    rr(c, x, y, an, al, 28, yo ? "#bfe9b2" : "#fff"); c.fillStyle = TINTA; l.forEach((t, i) => c.fillText(t, x + 28, y + 53 + i * 45)); y += al + 24;
+
+/* ---------- Cómo trabajamos ---------- */
+function proceso(g) {
+  const fijo = grupo(g), h = 1.15, m = M(0xeef3ea, 0.8), muro = (w, d, x, z) => caja(fijo, m, w, h, d, x, 0, z, 0.02);
+  caja(fijo, M(0x244237, 0.7), 9.4, 0.36, 7, 0, -0.36, 0, 0.14); caja(fijo, mat.piso, 4.9, 0.03, 6, -1.85, 0, 0, 0); caja(fijo, M(0x35584b, 0.8), 3.6, 0.03, 2.9, 2.5, 0, -1.55, 0); caja(fijo, mat.pisoGris, 3.6, 0.03, 2.95, 2.5, 0, 1.5, 0);
+  muro(8.8, 0.18, 0, -3.1); muro(0.18, 6.2, -4.35, 0); muro(0.18, 6.2, 4.35, 0); muro(4.2, 0.18, -2.3, 3.1); muro(2.6, 0.18, 3.1, 3.1); muro(0.18, 3.6, 0.65, -1.3); muro(2.4, 0.18, 3.1, 0);
+  const pantalla = luz(0x9ff0a4, 1), off = new THREE.Color(0x26332f), on = new THREE.Color(0xa8f5b0), planta = (x, z, k = 1) => { cil(fijo, mat.terracota, 0.2 * k, 0.15 * k, 0.34 * k, x, 0, z, 14); for (let i = 0; i < 6; i++) { const o = malla(new THREE.SphereGeometry(0.17 * k, 10, 8), i % 2 ? mat.hoja : mat.hoja2, fijo, x + Math.cos(i * 1.05) * 0.13 * k, (0.5 + (i % 3) * 0.13) * k, z + Math.sin(i * 1.05) * 0.13 * k); o.scale.y = 1.5; } };
+  const mesa = (x, z) => { caja(fijo, mat.madera, 1.35, 0.08, 0.7, x, 0.5, z, 0.02); for (const a of [-0.6, 0.6]) caja(fijo, mat.negro, 0.06, 0.5, 0.6, x + a, 0, z, 0); caja(fijo, mat.negro, 0.7, 0.44, 0.05, x, 0.64, z - 0.12, 0.02); caja(fijo, pantalla, 0.63, 0.37, 0.01, x, 0.675, z - 0.09, 0); caja(fijo, mat.tela, 0.42, 0.4, 0.4, x, 0, z + 0.72, 0.06); caja(fijo, mat.tela, 0.42, 0.45, 0.08, x, 0.35, z + 0.92, 0.03); caja(fijo, mat.blanco, 0.42, 0.02, 0.15, x, 0.58, z + 0.18, 0); };
+  mesa(-2.9, -1.6); mesa(-1, -1.6); mesa(-2.9, 0.7); mesa(-1, 0.7); mesa(2.7, 1.45);
+  planta(-3.9, -2.65); planta(-3.9, 2.6, 1.15); planta(0.2, -2.7); planta(3.9, 0.5);
+  fusionar(fijo, new Set(), g);
+
+  // 1. Lo que cuenta el cliente
+  const dichos = [["Necesito cámaras", -2.7, 2.6, 1.5], ["El Wi-Fi no llega", 2.3, 2.9, 0.4], ["Las PC están lentas", -1.5, 3.9, -1.7]].map(([t, x, y, z], i) => {
+    const an = 90 + t.length * 27, q = grupo(g, x, y, z), w = an / 140;
+    cartel(q, w, 1.12, textura(an, 157, (c) => { c.fillStyle = i === 1 ? V : "#fff"; c.beginPath(); c.roundRect(3, 3, an - 6, 112, 44); c.fill(); c.beginPath(); c.moveTo(an * 0.3, 110); c.lineTo(an * 0.3 + 8, 154); c.lineTo(an * 0.3 + 52, 110); c.fill(); c.fillStyle = TINTA; c.font = `650 50px ${F}`; c.textAlign = "center"; c.fillText(t, an / 2, 76); }), 0, 0.5, 0).material.depthTest = false;
+    q.children[0].renderOrder = 8 + i; return q;
   });
-  rr(c, 28, h - 116, w - 150, 84, 42, "#fff"); c.fillStyle = "#7b8c82"; c.font = `400 32px ${F}`; c.fillText("Mensaje", 66, h - 63); c.fillStyle = "#3f6f47"; c.beginPath(); c.arc(w - 70, h - 74, 42, 0, 7); c.fill();
-  c.strokeStyle = "#fff"; c.lineWidth = 6; c.lineJoin = c.lineCap = "round"; c.stroke(new Path2D(`M${w - 86} ${h - 90}l34 16-34 16 7-16z`));
-});
-function telefono(p, map, k = 1) {
-  const g = new THREE.Group(); g.scale.setScalar(k); p.add(g);
-  caja(g, M(0x101917, 0.3, 0.5), 2.3, 4.6, 0.24, 0, 0, 0, 0.12);
-  const s = new THREE.Shape(), a = 1.05, b = 2.17, r = 0.2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b);
-  const geo = new THREE.ShapeGeometry(s, 8), q = geo.attributes.position, u = geo.attributes.uv; for (let i = 0; i < q.count; i++) u.setXY(i, (q.getX(i) + a) / (2 * a), (q.getY(i) + b) / (2 * b));
-  malla(geo, new THREE.MeshBasicMaterial({ map, toneMapped: false }), g, 0, 2.3, 0.125); caja(g, mat.negro, 0.6, 0.13, 0.02, 0, 4.2, 0.125, 0.06);
-  return g;
-}
-const ficha = (txt, color, tinta, listo) => { // etiqueta flotante de servicio
-  const an = 170 + txt.length * 27;
-  const m = textura(an, 128, (c, w, h) => { rr(c, 0, 0, w, h, 0, color); c.fillStyle = tinta; c.font = `700 50px ${F}`; c.textBaseline = "middle"; c.fillText(txt, 116, h / 2 + 3); c.strokeStyle = tinta; c.lineWidth = 11; c.lineCap = c.lineJoin = "round"; c.stroke(new Path2D(listo ? "M44 66l18 18 32-38" : "M68 42v44M46 64h44")); });
-  const g = new THREE.Group(), w = an / 190; caja(g, new THREE.MeshStandardMaterial({ color, roughness: 0.6 }), w + 0.12, 0.79, 0.2, 0, -0.395, 0, 0.1);
-  const o = malla(new THREE.PlaneGeometry(w, 128 / 190), new THREE.MeshBasicMaterial({ map: m, toneMapped: false }), g, 0, 0, 0.104); o.castShadow = false; return g;
-};
-function camaraCctv(p, x, y, z, ry, rx = 0.3, k = 1) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry, 0, "YXZ"); g.scale.setScalar(k); p.add(g); caja(g, mat.blanco, 0.44, 0.4, 1, 0, -0.2, 0, 0.09); caja(g, mat.blanco, 0.54, 0.05, 1.15, 0, 0.22, 0.08, 0.02); const l = cil(g, mat.negro, 0.16, 0.16, 0.06, 0, 0, 0); l.rotation.x = Math.PI / 2; l.position.set(0, 0, 0.51); esf(g, luz(0xff5a48, 1.3), 0.025, 0.13, 0.12, 0.51); return g; }
-function router(p, x, y, z, ry) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; p.add(g); caja(g, mat.blanco, 1.5, 0.28, 0.9, 0, 0, 0, 0.1); for (const a of [-0.6, -0.2, 0.2, 0.6]) { const v = cil(g, mat.negro, 0.035, 0.045, 1.05, a, 0.2, -0.38, 10); v.rotation.z = -a * 0.35; } for (let i = 0; i < 4; i++) caja(g, luz(0x6be06f, 1), 0.07, 0.05, 0.02, -0.45 + i * 0.18, 0.12, 0.45, 0); return g; }
+  // 2. Se mide el lugar y se marca dónde va cada equipo
+  const barre = malla(new THREE.PlaneGeometry(6.4, 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, map: textura(8, 128, (c, w, a) => { const d = c.createLinearGradient(0, 0, 0, a); d.addColorStop(0, "rgba(155,226,140,0)"); d.addColorStop(1, "rgba(180,255,165,.85)"); c.fillStyle = d; c.fillRect(0, 0, w, a); }) }), g, 0, 1, 0); barre.rotation.y = Math.PI / 2;
+  const red = new THREE.MeshBasicMaterial({ color: 0xbdf7b0, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), lineas = grupo(g);
+  for (let i = -4; i <= 4; i++) malla(new THREE.PlaneGeometry(0.03, 6), red, lineas, i, 0.05, 0).rotation.x = -Math.PI / 2;
+  for (let i = -3; i <= 3; i++) malla(new THREE.PlaneGeometry(8.5, 0.03), red, lineas, 0, 0.05, i * 0.95).rotation.x = -Math.PI / 2;
+  const cota = grupo(g), lz = luz(0x9be28c, 1.05); caja(cota, lz, 8.8, 0.05, 0.05, 0, 0, 3.95, 0); caja(cota, lz, 0.05, 0.05, 6.2, -5.05, 0, 0, 0); for (const x of [-4.4, 4.4]) caja(cota, lz, 0.05, 0.05, 0.4, x, 0, 3.95, 0); for (const z of [-3.1, 3.1]) caja(cota, lz, 0.4, 0.05, 0.05, -5.05, 0, z, 0);
+  const sitios = [[-4.1, -2.85], [0.65, 0.3], [2, -2.4], [4.1, 2.85], [2.7, 1.45]];
+  const rojo = M(0xff8a5c, 0.45), pines = sitios.map(([x, z]) => { const q = grupo(g, x, 1.2, z); esf(q, rojo, 0.3, 0, 0.75, 0); const c = cil(q, rojo, 0.26, 0.01, 0.6, 0, 0, 0, 20); c.castShadow = true; esf(q, mat.blanco, 0.12, 0, 0.78, 0.23); return q; });
+  // 3. La propuesta: los equipos ocupan su sitio y se detalla la cotización
+  const cam = (x, z, ry) => { const q = grupo(g, x, 1.5, z), b = grupo(q); b.rotation.set(0.42, ry, 0, "YXZ"); caja(b, mat.blanco, 0.42, 0.38, 0.95, 0, -0.2, 0, 0.09); caja(b, mat.blanco, 0.52, 0.05, 1.08, 0, 0.2, 0.08, 0.02); const l = cil(b, mat.negro, 0.15, 0.15, 0.06, 0, 0, 0); l.rotation.x = Math.PI / 2; l.position.set(0, 0, 0.49); return q; };
+  const ap = grupo(g, 0.65, 1.2, 0.3); cil(ap, mat.blanco, 0.36, 0.36, 0.13, 0, 0, 0);
+  const ondas = [0, 1, 2].map((i) => { const q = grupo(ap, 0, 0.32, 0), a = malla(new THREE.TorusGeometry(0.42 + i * 0.32, 0.055, 8, 26, 1.6), new THREE.MeshBasicMaterial({ color: 0x9be28c, transparent: true, toneMapped: false }), q); a.rotation.z = 0.77; return q; });
+  const rack = grupo(g, 2, 0.03, -2.45); for (let i = 0; i < 2; i++) { caja(rack, mat.negro, 0.78, 1.6, 0.8, -0.42 + i * 0.85, 0, 0, 0.03); for (let j = 0; j < 6; j++) caja(rack, luz(j % 3 ? 0x6be06f : 0x59a9ff, 1), 0.54, 0.05, 0.02, -0.42 + i * 0.85, 0.25 + j * 0.21, 0.41, 0); }
+  const equipos = [cam(-4.1, -2.85, 0.8), ap, rack, cam(4.1, 2.85, -2.3)];
+  const conos = [[-4.15, -2.9, -0.8, 1], [4.15, 2.9, 2.45, 0.95]].map(([x, z, r, a]) => { const q = malla(new THREE.CircleGeometry(3.2, 40, -a / 2, a), new THREE.MeshBasicMaterial({ color: 0x9be28c, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }), g, x, 0.07, z); q.rotation.set(-Math.PI / 2, 0, r); return q; });
+  const fibra = luz(0x9be28c, 1.05), tubos = [[2, -3.1, -4.35, -3.1], [2, -3.1, 4.35, -3.1], [4.35, -3.1, 4.35, 3.1], [0.65, -3.1, 0.65, 0.3]].map(([a, b, c, d]) => { const q = grupo(g, a, h + 0.04, b), l = Math.hypot(c - a, d - b), o = cil(q, fibra, 0.055, 0.055, l, 0, 0, 0, 8); o.position.set(0, 0, l / 2); o.rotation.x = Math.PI / 2; q.rotation.y = Math.atan2(c - a, d - b); return q; });
+  let marcadas = -1;
+  const pintaHoja = (n) => (c, w, a) => {
+    c.clearRect(0, 0, w, a); c.fillStyle = "#fffefb"; c.beginPath(); c.roundRect(0, 0, w, a, 34); c.fill(); c.drawImage(icono, 50, 46, 84, 84); c.fillStyle = TINTA; c.font = "700 60px Saira, sans-serif"; c.fillText("Cotización", 160, 110); rr(c, 50, 160, w - 100, 5, 0, TINTA);
+    ["Cámaras", "Red Wi-Fi", "Cableado", "Soporte"].forEach((t, i) => { const y = 216 + i * 96, si = i < n; rr(c, 50, y - 12, 50, 50, 13, si ? V : "#dfe7dc"); if (si) { c.strokeStyle = TINTA; c.lineWidth = 8; c.lineCap = c.lineJoin = "round"; c.stroke(new Path2D(`M62 ${y + 13}l10 11 16-21`)); } c.fillStyle = si ? TINTA : "#8b9c91"; c.font = `600 42px ${F}`; c.fillText(t, 126, y + 28); rr(c, 430, y + 4, [170, 130, 150, 110][i], 16, 8, si ? "#9fb5a0" : "#e6ece3"); });
+    rr(c, 50, 616, w - 100, 100, 20, "#e2efdc"); c.fillStyle = TINTA; c.font = "700 48px Saira, sans-serif"; c.fillText("Total", 82, 683); rr(c, 400, 650, 180, 32, 12, n > 3 ? "#3f6f47" : "#c9d8c5");
+  };
+  const papel = textura(650, 760, pintaHoja(0)), hoja = grupo(g, -2.3, 1.4, -3.6); cartel(hoja, 3.7, 4.33, papel, 0, 2.3, 0.02); caja(hoja, mat.madera, 3.9, 4.55, 0.12, 0, 0.02, -0.07, 0.08); caja(hoja, mat.metal, 1.2, 0.3, 0.16, 0, 4.36, 0.02, 0.05);
 
-const OBRAS = {
-  // 1. El cliente cuenta lo que necesita
-  cuentanos(g) {
-    const t = telefono(g, pChat([[1, "Hola, necesito cámaras para mi local"], [0, "Claro. ¿Cuántos ambientes quieres cubrir?"], [1, "Cuatro, y también Wi-Fi"], [0, "Perfecto, lo anotamos"]])); t.position.set(-0.5, 0, 0); t.rotation.set(-0.08, 0.1, 0);
-    [["Cámaras IP", V, TINTA, 1, 1.75, 3.7, 0.75], ["Red Wi-Fi", V, TINTA, 1, 2.1, 2.6, 0.45], ["Dominio", "#f1f7ee", TINTA, 0, 1.6, 1.55, 0.9]].forEach(([x, c, k, l, X, Y, Z]) => { const f = ficha(x, c, k, l); f.position.set(X, Y, Z); f.rotation.y = -0.1; g.add(f); });
-    router(g, -2.6, 0, 1.2, 0.5); cil(g, mat.blanco, 0.3, 0.42, 0.14, 1.9, 0, 1.2); cil(g, mat.metal, 0.08, 0.08, 0.5, 1.9, 0.1, 1.2); camaraCctv(g, 1.9, 0.75, 1.35, -0.35, 0.1, 0.95);
-    return { mira: [0.1, 2.15, 0], alto: 5.5, ancho: 7.2, dir: [0.12, 0.2, 1] };
-  },
-  // 2. Se revisa el lugar
-  evaluamos(g) {
-    const m = M(0xeef3ea, 0.8), s = M(0x35584b, 0.8), h = 1.15, muro = (w, d, x, z) => caja(g, m, w, h, d, x, 0, z, 0.02);
-    caja(g, M(0x27443a, 0.7), 9, 0.3, 6.6, 0, -0.3, 0, 0.12); caja(g, mat.piso, 4.9, 0.03, 6, -1.85, 0, 0, 0); caja(g, s, 3.6, 0.03, 2.9, 2.5, 0, -1.55, 0); caja(g, mat.pisoGris, 3.6, 0.03, 2.95, 2.5, 0, 1.5, 0);
-    muro(8.8, 0.18, 0, -3.1); muro(0.18, 6.2, -4.35, 0); muro(0.18, 6.2, 4.35, 0); muro(4.2, 0.18, -2.3, 3.1); muro(2.6, 0.18, 3.1, 3.1); muro(0.18, 3.6, 0.65, -1.3); muro(2.4, 0.18, 3.1, 0);
-    const mesa = (x, z, r = 0) => { const q = new THREE.Group(); q.position.set(x, 0, z); q.rotation.y = r; g.add(q); caja(q, mat.madera, 1.35, 0.08, 0.7, 0, 0.5, 0, 0.02); for (const a of [-0.6, 0.6]) caja(q, mat.negro, 0.06, 0.5, 0.6, a, 0, 0, 0); caja(q, mat.negro, 0.66, 0.42, 0.05, 0, 0.64, -0.12, 0.02); caja(q, luz(0x8fe39a, 0.8), 0.6, 0.35, 0.01, 0, 0.675, -0.09, 0); caja(q, mat.tela, 0.42, 0.4, 0.4, 0, 0, 0.72, 0.06); caja(q, mat.tela, 0.42, 0.45, 0.08, 0, 0.35, 0.92, 0.03); };
-    mesa(-2.9, -1.6); mesa(-1, -1.6); mesa(-2.9, 0.7); mesa(-1, 0.7); mesa(2.7, 1.35);
-    for (let i = 0; i < 2; i++) { caja(g, mat.negro, 0.75, 1.5, 0.8, 1.5 + i * 0.85, 0, -2.5, 0.03); for (let j = 0; j < 6; j++) caja(g, luz(j % 3 ? 0x6be06f : 0x59a9ff, 1), 0.5, 0.04, 0.02, 1.5 + i * 0.85, 0.25 + j * 0.2, -2.09, 0); }
-    const cono = (x, z, r, a) => { const q = new THREE.Mesh(new THREE.CircleGeometry(3.1, 40, -a / 2, a), new THREE.MeshBasicMaterial({ color: 0x9be28c, transparent: true, opacity: 0.38, depthWrite: false, side: THREE.DoubleSide })); q.rotation.set(-Math.PI / 2, 0, r); q.position.set(x, 0.06, z); g.add(q); };
-    cono(-4.15, -2.9, -0.8, 1); cono(4.15, 2.9, 2.45, 0.95); camaraCctv(g, -4.1, 1.45, -2.85, 0.8, 0.45, 0.85); camaraCctv(g, 4.1, 1.45, 2.85, -2.3, 0.45, 0.85);
-    const f = luz(0x9be28c, 1.05), tubo = (pts) => { for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]].map((q) => new THREE.Vector3(q[0], h + 0.05, q[1])); malla(new THREE.TubeGeometry(new THREE.LineCurve3(a, b), 1, 0.055, 8), f, g); esf(g, f, 0.075, b.x, b.y, b.z); } };
-    tubo([[1.9, -3.1], [-4.35, -3.1]]); tubo([[1.9, -3.1], [4.35, -3.1], [4.35, 3.1]]); tubo([[0.65, -3.1], [0.65, 0.3]]);
-    const o = new THREE.Group(); o.position.set(0.65, h + 0.1, 0.3); g.add(o); cil(o, mat.blanco, 0.32, 0.32, 0.12, 0, 0, 0); for (let i = 0; i < 3; i++) { const a = malla(new THREE.TorusGeometry(0.4 + i * 0.3, 0.05, 8, 26, 1.6), f, o, 0, 0.35, 0); a.rotation.z = 0.77; }
-    return { mira: [0, 0.35, 0], alto: 7.4, ancho: 10.6, dir: [0.5, 1.05, 1] };
-  },
-  // 3. Propuesta por escrito
-  cotizamos(g) {
-    const hoja = textura(760, 1000, (c, w, h) => {
-      rr(c, 0, 0, w, h, 0, "#fffefb"); c.drawImage(icono, 54, 54, 92, 92); c.fillStyle = TINTA; c.font = "700 58px Saira, sans-serif"; c.fillText("Cotización", 172, 122); rr(c, 54, 180, w - 108, 5, 0, TINTA);
-      ["Alcance del trabajo", "Equipos y materiales", "Instalación", "Configuración y pruebas"].forEach((t, i) => { const y = 252 + i * 122; rr(c, 54, y - 14, 46, 46, 12, V); c.strokeStyle = TINTA; c.lineWidth = 7; c.lineCap = c.lineJoin = "round"; c.stroke(new Path2D(`M65 ${y + 9}l9 10 15-19`)); c.fillStyle = TINTA; c.font = `600 36px ${F}`; c.fillText(t, 126, y + 22); rr(c, 126, y + 44, [330, 390, 260, 420][i], 13, 6, "#d3ddd0"); });
-      rr(c, 54, 770, w - 108, 150, 20, "#e2efdc"); c.fillStyle = TINTA; c.font = "700 48px Saira, sans-serif"; c.fillText("Total", 92, 862); rr(c, 430, 828, 230, 34, 12, "#3f6f47");
+  const lis = [...document.querySelectorAll(".paso")], sec = document.getElementById("proceso"), barra = document.getElementById("avancePasos");
+  let q = null;
+  return {
+    mira: [-0.1, 1.95, 0], alto: 10.3, ancho: 11.1,
+    mover(t, dt, k) {
+      const p = MOV ? (scrollY - sec.offsetTop) / Math.max(1, sec.offsetHeight - innerHeight) : 1;
+      q = q === null || !MOV ? p : q + (p - q) * (1 - Math.exp(-dt * 7));
+      const paso = p < 0.33 ? 0 : p < 0.68 ? 1 : 2; lis.forEach((l, i) => l.classList.toggle("activa", i === paso)); if (barra) barra.style.scale = `${lim(p)} 1`;
+      dichos.forEach((d, i) => { escala(d, salta(lim(q, -0.16 + i * 0.08, -0.04 + i * 0.08)) * (1 - suave(lim(q, 0.27 + i * 0.02, 0.34 + i * 0.02)))); d.quaternion.copy(k.quaternion); d.position.y += (([2.6, 2.9, 3.9][i] + Math.sin(t * 1.4 + i * 2) * 0.09) - d.position.y) * 0.5; });
+      const b = lim(q, 0.33, 0.56); barre.visible = b > 0 && b < 1; barre.position.x = -4.4 + b * 8.8; barre.material.opacity = Math.sin(b * Math.PI) ** 0.5;
+      red.opacity = 0.5 * lim(q, 0.34, 0.42) * (1 - lim(q, 0.7, 0.8)); lineas.visible = red.opacity > 0.01; escala(cota, frena(lim(q, 0.34, 0.46)) * (1 - suave(lim(q, 0.68, 0.76)))); 
+      pines.forEach((o, i) => { const e = lim(q, 0.4 + i * 0.03, 0.5 + i * 0.03), s = 1 - suave(lim(q, 0.68 + i * 0.015, 0.73 + i * 0.015)); escala(o, Math.min(1, e * 3) * s); o.position.y = 1.2 + (1 - frena(e)) * 3 + Math.sin(t * 2.4 + i) * 0.05; });
+      equipos.forEach((o, i) => escala(o, salta(lim(q, 0.71 + i * 0.03, 0.8 + i * 0.03))));
+      tubos.forEach((o, i) => { const e = suave(lim(q, 0.76 + (i > 1 ? 0.05 : 0), 0.84 + (i > 1 ? 0.05 : 0))); o.visible = e > 0.002; o.scale.z = Math.max(0.002, e); });
+      conos.forEach((o, i) => { o.material.opacity = 0.4 * lim(q, 0.84, 0.92); o.visible = o.material.opacity > 0.01; o.rotation.z = [-0.8, 2.45][i] + (MOV ? Math.sin(t * 0.7 + i) * 0.16 : 0); });
+      ondas.forEach((o, i) => { o.children[0].material.opacity = MOV ? 0.35 + 0.65 * Math.max(0, Math.sin(t * 3 - i * 0.9)) : 1; o.quaternion.copy(ap.quaternion).invert().multiply(k.quaternion); });
+      pantalla.color.lerpColors(off, on, lim(q, 0.78, 0.86));
+      const e = lim(q, 0.68, 0.8); escala(hoja, salta(e) * 0.86); hoja.position.y = 0.2 + frena(e) * 1.1;
+      const n = Math.floor(lim(q, 0.78, 0.94) * 4.001); if (n !== marcadas) { marcadas = n; pintaHoja(n)(papel.image.getContext("2d"), 650, 760); papel.needsUpdate = true; }
+      const a = -0.62 + lim(q, -0.1, 1) * 0.98 + (MOV ? Math.sin(t * 0.35) * 0.03 : 0); return [Math.sin(a), 0.82 - lim(q, 0.62, 0.85) * 0.2, Math.cos(a)];
+    },
+  };
+}
+
+/* ---------- Contacto ---------- */
+function contacto(g) {
+  // celular con la conversación
+  const tel = grupo(g, -2.35, 0.02, -0.2); tel.rotation.set(-0.06, 0.24, 0); tel.scale.setScalar(1.16);
+  caja(tel, M(0x101917, 0.3, 0.5), 2.3, 4.6, 0.26, 0, 0, 0, 0.12); caja(tel, mat.grafito, 0.05, 0.6, 0.1, 1.16, 2.9, 0, 0.02);
+  const W = 480, H = 992, chat = [[1, "Hola, quiero una cotización"], [0, "Con gusto. ¿Qué necesitas?"], [1, "Una página web y soporte para 6 equipos"], [0, "Perfecto, coordinemos una visita"]];
+  const pinta = (n, puntos, ent) => (c) => {
+    c.clearRect(0, 0, W, H); c.save(); c.beginPath(); c.roundRect(0, 0, W, H, 44); c.clip(); rr(c, 0, 0, W, H, 0, "#e7eee3"); rr(c, 0, 0, W, 142, 0, "#17342a");
+    c.drawImage(icono, 26, 58, 62, 62); c.fillStyle = "#fff"; c.font = `700 33px ${F}`; c.fillText("SysConex", 104, 88); c.fillStyle = "#a9d8a0"; c.font = `400 23px ${F}`; c.fillText(puntos >= 0 ? "escribiendo…" : "en línea", 104, 117); c.fillStyle = "#050a08"; c.beginPath(); c.arc(W / 2, 28, 11, 0, 7); c.fill();
+    let y = 176;
+    chat.slice(0, n).forEach(([yo, txt], i) => {
+      c.font = `500 30px ${F}`; const l = partir(c, txt, 310), an = Math.max(...l.map((x) => c.measureText(x).width)) + 48, al = l.length * 38 + 34, x = yo ? W - an - 22 : 22, k = i === n - 1 ? ent : 1;
+      c.save(); c.globalAlpha = k; c.translate(yo ? W - 22 : 22, y + al); c.scale(0.7 + k * 0.3, 0.7 + k * 0.3); c.translate(yo ? 22 - W : -22, -y - al);
+      rr(c, x, y, an, al, 24, yo ? "#bfe9b2" : "#fff"); c.fillStyle = TINTA; l.forEach((t, j) => c.fillText(t, x + 24, y + 45 + j * 38)); c.restore(); y += al + 20;
     });
-    const t = new THREE.Group(); t.position.set(-0.5, 0.1, 0); t.rotation.set(-0.2, 0.12, 0); g.add(t);
-    caja(t, mat.madera, 3.9, 5, 0.16, 0, 0, 0, 0.1); const q = malla(new THREE.PlaneGeometry(3.45, 4.54), new THREE.MeshBasicMaterial({ map: hoja, toneMapped: false }), t, 0, 2.38, 0.095); q.castShadow = false;
-    caja(t, mat.metal, 1.4, 0.34, 0.2, 0, 4.66, 0.08, 0.06); caja(t, mat.grafito, 0.8, 0.26, 0.24, 0, 4.9, 0.08, 0.08);
-    const l = new THREE.Group(); l.position.set(1.75, 1.1, 1); l.rotation.set(0.3, 0, -0.5); g.add(l); cil(l, mat.verde, 0.11, 0.11, 2.3, 0, 0, 0); cil(l, mat.blanco, 0.115, 0.115, 0.3, 0, 0.35, 0); const p = cil(l, mat.negro, 0.11, 0.015, 0.34, 0, -0.34, 0); p.castShadow = true;
-    caja(g, mat.rojo, 2, 0.85, 1.05, 2.55, 0, 0.7, 0.1); caja(g, mat.negro, 2.06, 0.1, 1.1, 2.55, 0.78, 0.7, 0.04); const a = malla(new THREE.TorusGeometry(0.42, 0.07, 10, 24, Math.PI), mat.negro, g, 2.55, 0.86, 0.7); a.castShadow = true; for (const x of [2, 3.1]) caja(g, mat.metal, 0.2, 0.26, 0.06, x, 0.58, 1.23, 0.02);
-    [mat.azul, mat.blanco].forEach((m, i) => { const r = malla(new THREE.TorusGeometry(0.62, 0.15, 14, 40), m, g, -2.9, 0.16 + i * 0.29, 1.15); r.rotation.x = Math.PI / 2; });
-    return { mira: [0, 2.35, 0.2], alto: 6, ancho: 7.7, dir: [0.16, 0.3, 1] };
-  },
-  // Contacto: WhatsApp y visita técnica
-  contacto(g) {
-    const t = telefono(g, pChat([[1, "Hola, quiero una cotización"], [0, "Con gusto. ¿Qué necesitas?"], [1, "Una página web y soporte para 6 equipos"], [0, "Coordinemos una visita"]]), 1.12); t.position.set(-2.2, 0, 0); t.rotation.set(-0.06, 0.2, 0);
-    const v = camioneta.clone(); v.visible = true; v.position.set(1.35, 0.03, 1.1); v.rotation.y = -0.22; v.scale.setScalar(1.55); v.traverse((o) => { if (o.material?.blending === THREE.AdditiveBlending) o.visible = false; }); g.add(v);
-    for (const [x, z, k] of [[3, -1.2, 1.7], [0.6, -1.5, 1.35]]) { const a = new THREE.Group(); a.position.set(x, 0, z); a.scale.setScalar(k); g.add(a); cil(a, mat.madera2, 0.07, 0.1, 0.9, 0, 0, 0, 10); [[0, 1.3, 0, 0.6], [0.32, 1.05, 0.14, 0.42], [-0.32, 1.12, 0.05, 0.44], [0.05, 1.75, -0.04, 0.42]].forEach(([q, b, c, r], i) => malla(new THREE.IcosahedronGeometry(r, 3), i % 2 ? mat.hoja : mat.hoja2, a, q, b, c)); }
-    return { mira: [0.15, 2.3, 0], alto: 5.9, ancho: 8.2, dir: [0.1, 0.2, 1] };
-  },
-};
+    if (puntos >= 0) { rr(c, 22, y, 112, 62, 26, "#fff"); for (let i = 0; i < 3; i++) { c.fillStyle = "#6d8176"; c.beginPath(); c.arc(52 + i * 26, y + 31 - Math.max(0, Math.sin(puntos - i * 0.8)) * 8, 7, 0, 7); c.fill(); } }
+    rr(c, 22, H - 96, W - 120, 70, 35, "#fff"); c.fillStyle = "#7b8c82"; c.font = `400 27px ${F}`; c.fillText("Mensaje", 54, H - 52); c.fillStyle = "#3f6f47"; c.beginPath(); c.arc(W - 56, H - 61, 35, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 5; c.lineJoin = "round"; c.stroke(new Path2D(`M${W - 69} ${H - 74}l28 13-28 13 6-13z`)); c.restore();
+  };
+  const pant = textura(W, H, pinta(0, -1, 1)); cartel(tel, 2.1, 4.34, pant, 0, 2.3, 0.137);
+  // globo de WhatsApp
+  const globo = grupo(g, -0.1, 4.75, 0.3), bola = malla(new THREE.CylinderGeometry(0.72, 0.72, 0.26, 40), M(0x1fae57, 0.4), globo); bola.rotation.x = Math.PI / 2;
+  cartel(globo, 1.02, 1.02, textura(240, 240, (c) => { c.scale(10, 10); c.strokeStyle = "#fff"; c.lineWidth = 1.7; c.lineCap = c.lineJoin = "round"; document.querySelectorAll("#i-wa path").forEach((p) => c.stroke(new Path2D(p.getAttribute("d")))); }), 0, 0, 0.14);
+  // calle
+  const suelo = (w, d, x, y, z, color) => { const o = malla(new THREE.PlaneGeometry(w, d), M(color, 1), g, x, y, z); o.rotation.x = -Math.PI / 2; o.castShadow = false; };
+  suelo(60, 2.7, 0, 0.004, 2, 0x5c9c5d); suelo(60, 0.16, 0, 0.012, 0.6, 0xe4f6dd); suelo(60, 0.16, 0, 0.012, 3.4, 0xe4f6dd);
+  for (let i = -9; i < 12; i++) suelo(0.9, 0.1, i * 2, 0.014, 2.05, 0xdff3d8);
+  // árboles facetados
+  const verdes = [0x2f7d4b, 0x3b9159].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true })), arboles = [[3.5, -1.5, 1.5], [1.35, -2, 1.1], [5.3, -2.1, 1.2]].map(([x, z, k], i) => { const a = grupo(g, x, 0, z); a.scale.setScalar(k); cil(a, mat.madera2, 0.08, 0.12, 0.9, 0, 0, 0, 7); [[0, 1.35, 0.78], [0.1, 2.15, 0.58], [-0.03, 2.8, 0.36]].forEach(([q, y, r], j) => { const o = malla(new THREE.IcosahedronGeometry(r, 1), verdes[(i + j) % 2], a, q, y, 0); o.rotation.y = j + i; }); return a; });
+  // camioneta de visitas
+  const van = grupo(g, 1.6, 0, 1.75), cuerpo = grupo(van), b = M(0xf4f7f1, 0.35, 0.05), vidrio = M(0x10211f, 0.15, 0.4); van.scale.setScalar(1.5);
+  const perfil = new THREE.Shape(); [[-1.72, 0.26], [-1.74, 0.6], [-1.64, 0.7], [-1.24, 0.8], [-0.8, 1.38], [-0.66, 1.44], [1.5, 1.44], [1.62, 1.3], [1.64, 0.26]].forEach(([x, y], i) => (i ? perfil.lineTo(x, y) : perfil.moveTo(x, y)));
+  const chapa = new THREE.ExtrudeGeometry(perfil, { depth: 1, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 4 }); chapa.translate(0, 0, -0.5); malla(chapa, b, cuerpo);
+  for (const z of [-1, 1]) { const f = new THREE.Shape(); [[-1.08, 0.84], [-0.7, 1.33], [-0.22, 1.33], [-0.22, 0.84]].forEach(([x, y], i) => (i ? f.lineTo(x, y) : f.moveTo(x, y))); const o = malla(new THREE.ShapeGeometry(f), vidrio, cuerpo, 0, 0, z * 0.567); if (z < 0) o.material.side = THREE.DoubleSide; caja(cuerpo, mat.verde, 3.3, 0.13, 0.02, -0.04, 0.42, z * 0.565, 0); caja(cuerpo, mat.grafito, 0.012, 0.86, 0.01, -0.16, 0.45, z * 0.565, 0); caja(cuerpo, mat.negro, 0.12, 0.16, 0.12, -1.02, 0.86, z * 0.63, 0.03); }
+  const par = caja(cuerpo, vidrio, 0.62, 0.02, 0.92, 0, 0, 0, 0); par.position.set(-1.075, 1.12, 0); par.rotation.z = 0.92;
+  caja(cuerpo, mat.grafito, 0.12, 0.16, 1.1, -1.77, 0.26, 0, 0.04); caja(cuerpo, mat.grafito, 0.12, 0.16, 1.1, 1.67, 0.26, 0, 0.04);
+  for (const z of [-0.36, 0.36]) { caja(cuerpo, luz(0xfff3cf, 1.1), 0.05, 0.12, 0.2, -1.79, 0.52, z, 0.02); caja(cuerpo, luz(0xff5a48, 1), 0.04, 0.24, 0.1, 1.7, 0.75, z * 1.25, 0.01); caja(cuerpo, mat.metal, 1.9, 0.04, 0.04, 0.45, 1.56, z * 0.7, 0); }
+  for (let i = 0; i < 7; i++) caja(cuerpo, mat.metal, 0.04, 0.03, 0.5, -0.4 + i * 0.28, 1.565, 0, 0);
+  const l = malla(new THREE.PlaneGeometry(0.52, 0.52), new THREE.MeshStandardMaterial({ map: logo, roughness: 0.4 }), cuerpo, 1.24, 0.93, 0.568); l.castShadow = false; cartel(cuerpo, 1.05, 0.225, nombre, 0.38, 0.93, 0.569).material.color.set(0x2f5c39);
+  const ruedas = []; for (const x of [-1.08, 1.02]) for (const z of [-0.5, 0.5]) { const r = grupo(van, x, 0.27, z); ruedas.push(r); for (const [m, a, d] of [[mat.negro, 0.27, 0.18], [mat.metal, 0.16, 0.2]]) { const o = cil(r, m, a, a, d, 0, 0, 0, 26); o.rotation.x = Math.PI / 2; o.position.y = 0; } for (let i = 0; i < 3; i++) { const o = caja(r, mat.grafito, 0.26, 0.045, 0.215, 0, 0, 0, 0); o.position.y = 0; o.rotation.z = (i * Math.PI) / 3; } }
+  // señal de llegada
+  const pin = grupo(van, 0.5, 1.95, 0), naranja = M(0xff7a4d, 0.4); esf(pin, naranja, 0.26, 0, 0.55, 0); cil(pin, naranja, 0.225, 0.01, 0.5, 0, 0, 0, 20); esf(pin, mat.blanco, 0.11, 0, 0.58, 0.19);
 
-async function dibujar() {
-  await Promise.all([icono.decode().catch(() => {}), document.fonts.load("700 50px 'Hanken Grotesk'"), document.fonts.load("700 50px Saira")]);
-  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-  for (const c of document.querySelectorAll("canvas[data-obra]")) {
-    const w = Math.round(c.clientWidth * Math.min(2, devicePixelRatio + 0.5)), h = Math.round((w * c.clientHeight) / c.clientWidth);
-    if (!w) continue;
-    const s = new THREE.Scene(), g = new THREE.Group(); s.add(g);
-    const { mira, alto, ancho, dir } = OBRAS[c.dataset.obra](g);
-    s.add(new THREE.HemisphereLight(0xffffff, 0x9fb8a5, 1.9));
-    const l = new THREE.DirectionalLight(0xfff1dc, 3); l.position.set(-5, 11, 8); l.castShadow = true; l.shadow.mapSize.setScalar(2048); l.shadow.radius = 5; l.shadow.normalBias = 0.03; l.shadow.bias = -0.0005; Object.assign(l.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 32 }); s.add(l);
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.24 })); p.rotation.x = -Math.PI / 2; p.position.y = c.dataset.obra === "evaluamos" ? -0.31 : 0; p.receiveShadow = true; s.add(p);
-    const k = new THREE.PerspectiveCamera(20, w / h, 1, 120), tg = Math.tan(Math.PI / 18) * 2, m = new THREE.Vector3(...mira);
-    k.position.copy(m).addScaledVector(new THREE.Vector3(...dir).normalize(), Math.max(alto / tg, ancho / (tg * (w / h))) + 1); k.lookAt(m);
-    r.setSize(w, h, false); r.render(s, k);
-    c.width = w; c.height = h; c.getContext("2d").drawImage(r.domElement, 0, 0); c.classList.add("listo");
-    await new Promise((f) => setTimeout(f, 30)); // deja respirar a la página entre dibujos
-  }
-  r.dispose(); r.forceContextLoss();
+  let t0 = null, antes = "", vx = 0;
+  return {
+    mira: [0.45, 2.4, 0], alto: 6.9, ancho: 9.6,
+    reinicia() { t0 = null; },
+    mover(t, dt) {
+      if (t0 === null) t0 = t;
+      const s = MOV ? t - t0 : 99, tiempos = [0.5, 2.5, 3.7, 5.9], n = tiempos.filter((x) => s >= x).length, esc = (s > 1.3 && s < 2.5) || (s > 4.7 && s < 5.9), ent = n ? salta(lim(s - tiempos[n - 1], 0, 0.35)) : 1;
+      const clave = `${n}|${esc ? Math.floor(s * 14) : ""}|${ent.toFixed(2)}`; if (clave !== antes) { antes = clave; pinta(n, esc ? s * 7 : -1, ent)(pant.image.getContext("2d")); pant.needsUpdate = true; }
+      const a = lim(s, 5.4, 8), x = 1.6 + (1 - frena(a)) * 12, v = (van.position.x - x) / Math.max(dt, 0.001); van.position.x = x; ruedas.forEach((r) => { r.rotation.z = (x - 1.6) / 0.405; });
+      vx += (v - vx) * 0.2; cuerpo.rotation.z = MOV ? Math.max(-0.03, Math.min(0.03, Math.sin(lim(s, 7.1, 8.5) * Math.PI) * 0.035)) : 0; cuerpo.position.y = MOV ? Math.sin(t * 26) * 0.004 * (1 + Math.min(2, Math.abs(vx))) : 0; van.visible = s > 5.3;
+      escala(pin, salta(lim(s, 8.1, 8.6))); pin.position.y = 1.95 + (MOV ? Math.abs(Math.sin(t * 2.2)) * 0.16 : 0); pin.rotation.y = MOV ? t * 1.1 : 0;
+      escala(globo, salta(lim(s, 0.2, 0.75))); globo.position.y = 4.75 + (MOV ? Math.sin(t * 1.6) * 0.12 : 0); globo.rotation.y = MOV ? Math.sin(t * 0.9) * 0.35 : 0;
+      tel.rotation.y = 0.24 + (MOV ? Math.sin(t * 0.8) * 0.045 : 0); arboles.forEach((o, i) => { o.rotation.z = MOV ? Math.sin(t * 1.1 + i * 1.7) * 0.022 : 0; });
+      return [0.1 + (MOV ? Math.sin(t * 0.3) * 0.05 : 0), 0.22, 1];
+    },
+  };
 }
-let ancho = innerWidth, pend;
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); dibujar(); addEventListener("resize", () => { if (innerWidth === ancho) return; ancho = innerWidth; clearTimeout(pend); pend = setTimeout(dibujar, 400); }); } }, { rootMargin: "1200px" }).observe(document.getElementById("proceso"));
+
+/* ---------- Motor compartido ---------- */
+let r, vistas = [], corre = false, ultimo = 0, W2 = 0, H2 = 0; const reloj = new THREE.Clock();
+function medir() {
+  for (const v of vistas) { const e = Math.min(modesta ? 1 : 1.75, devicePixelRatio); v.w = Math.round(v.c.clientWidth * e); v.h = Math.round(v.c.clientHeight * e); v.c.width = v.w; v.c.height = v.h; if (!v.w || !v.h) continue; v.k.aspect = v.w / v.h; v.k.updateProjectionMatrix(); }
+  W2 = Math.max(...vistas.map((v) => v.w)); H2 = Math.max(...vistas.map((v) => v.h)); if (W2 && H2) r.setSize(W2, H2, false);
+  vistas.forEach((v) => dibuja(v, 0.016));
+}
+const dir = new THREE.Vector3();
+function dibuja(v, dt) {
+  if (!v.w || !v.h) return;
+  const a = v.o.mover(reloj.elapsedTime, dt, v.k), tg = Math.tan((v.k.fov * Math.PI) / 360) * 2;
+  v.k.position.copy(v.mira).addScaledVector(dir.set(...a).normalize(), Math.max(v.o.alto / tg, v.o.ancho / (tg * v.k.aspect))); v.k.lookAt(v.mira);
+  r.setViewport(0, H2 - v.h, v.w, v.h); r.setScissor(0, H2 - v.h, v.w, v.h); r.setScissorTest(true); r.clear(); r.render(v.s, v.k);
+  v.x.clearRect(0, 0, v.w, v.h); v.x.drawImage(r.domElement, 0, 0, v.w, v.h, 0, 0, v.w, v.h); v.c.classList.add("listo");
+}
+function ciclo(ms) {
+  if (!vistas.some((v) => v.ve)) { corre = false; return; }
+  requestAnimationFrame(ciclo);
+  if (ms - ultimo < (modesta ? 30 : 15)) return; ultimo = ms;
+  const dt = Math.min(0.05, reloj.getDelta()); for (const v of vistas) if (v.ve) dibuja(v, dt);
+}
+async function iniciar() {
+  await Promise.all([icono.decode().catch(() => {}), document.fonts.load("700 50px 'Hanken Grotesk'"), document.fonts.load("700 50px Saira")]);
+  r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(1);
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = modesta ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  for (const [id, f] of [["proceso", proceso], ["contacto", contacto]]) {
+    const c = document.querySelector(`[data-obra=${id}]`), s = new THREE.Scene(), g = grupo(s), o = f(g);
+    s.add(new THREE.HemisphereLight(0xffffff, 0x9fb8a5, 1.9));
+    const l = new THREE.DirectionalLight(0xfff1dc, 3); l.position.set(-5, 11, 8); l.castShadow = true; l.shadow.mapSize.setScalar(modesta ? 1024 : 2048); l.shadow.radius = 4; l.shadow.normalBias = 0.035; l.shadow.bias = -0.0006; Object.assign(l.shadow.camera, { left: -9, right: 10, top: 9, bottom: -9, near: 1, far: 32 }); s.add(l);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.26 })); p.rotation.x = -Math.PI / 2; p.position.y = id === "proceso" ? -0.37 : 0; p.receiveShadow = true; s.add(p);
+    if (modesta) { const n = new Map(); s.traverse((q) => { const m = q.material; if (!q.isMesh || !m.isMeshStandardMaterial) return; if (!n.has(m)) n.set(m, new THREE.MeshLambertMaterial({ color: m.color, map: m.map, flatShading: m.flatShading, side: m.side })); q.material = n.get(m); }); }
+    const v = { c, s, o, x: c.getContext("2d"), k: new THREE.PerspectiveCamera(20, 1, 1, 140), mira: new THREE.Vector3(...o.mira), ve: false }; vistas.push(v);
+    if (MOV) new IntersectionObserver(([e]) => { if (v.ve === e.isIntersecting) return; v.ve = e.isIntersecting; if (v.ve) { o.reinicia?.(); if (!corre) { corre = true; reloj.getDelta(); requestAnimationFrame(ciclo); } } }, { threshold: id === "contacto" ? 0.3 : 0 }).observe(c);
+    await new Promise((q) => setTimeout(q, 30));
+  }
+  medir(); let pend; new ResizeObserver(() => { clearTimeout(pend); pend = setTimeout(medir, 120); }).observe(vistas[0].c); addEventListener("resize", () => { clearTimeout(pend); pend = setTimeout(medir, 120); });
+}
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); iniciar(); } }, { rootMargin: "1200px" }).observe(document.getElementById("proceso"));

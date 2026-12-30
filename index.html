@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@100..125,500..700&family=Newsreader:opsz,wght@6..72,400..600&family=Bricolage+Grotesque:wght@400..700&family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=3">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -58,7 +58,6 @@
       <div class="caja portada__caja">
         <h1><span>Tu empresa conectada.</span> <span>Tu tecnología, resuelta.</span></h1>
         <div class="portada__pie">
-        <p>Soporte, cámaras<span class="solo-ancho"> de seguridad</span>, redes y soluciones web<span class="solo-ancho"> con atención personalizada</span> para tu empresa o emprendimiento.</p>
         <div class="acciones">
           <a class="btn" href="#servicios">Armar mi solicitud <svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>
           <a class="btn btn--linea" data-whatsapp href="https://wa.me/51947674095"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> <span><span class="solo-ancho">Hablar por </span>WhatsApp</span></a>
@@ -129,22 +128,19 @@
 
   <!-- PROCESO -->
   <section class="proceso" id="proceso">
-    <div class="caja">
-      <h2>Cómo trabajamos</h2>
-      <ol class="pasos">
-        <li class="paso">
-          <canvas class="obra" data-obra="cuentanos" aria-hidden="true"></canvas>
-          <div class="paso__txt"><h3>Cuéntanos</h3><p>Elige servicios o describe tu necesidad.</p></div>
-        </li>
-        <li class="paso">
-          <canvas class="obra" data-obra="evaluamos" aria-hidden="true"></canvas>
-          <div class="paso__txt"><h3>Evaluamos</h3><p>Coordinamos los detalles técnicos y el alcance.</p></div>
-        </li>
-        <li class="paso">
-          <canvas class="obra" data-obra="cotizamos" aria-hidden="true"></canvas>
-          <div class="paso__txt"><h3>Cotizamos</h3><p>Recibes una propuesta según el trabajo requerido.</p></div>
-        </li>
-      </ol>
+    <div class="proceso__fijo">
+      <div class="caja proceso__caja">
+        <h2>Cómo trabajamos</h2>
+        <canvas class="obra" data-obra="proceso" aria-hidden="true"></canvas>
+        <div class="proceso__pie">
+          <ol class="pasos">
+            <li class="paso activa"><h3>Cuéntanos</h3><p>Elige servicios o describe tu necesidad.</p></li>
+            <li class="paso"><h3>Evaluamos</h3><p>Coordinamos los detalles técnicos y el alcance.</p></li>
+            <li class="paso"><h3>Cotizamos</h3><p>Recibes una propuesta según el trabajo requerido.</p></li>
+          </ol>
+          <div class="avance-pasos" aria-hidden="true"><i id="avancePasos"></i></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -155,7 +151,7 @@
       <canvas class="obra" data-obra="contacto" aria-hidden="true"></canvas>
       <div class="contacto__fila">
         <p>Solicita información, una visita técnica o una cotización sin compromiso.</p>
-        <a class="numero" data-whatsapp href="https://wa.me/51947674095"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg><span>947 674 095</span><svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>
+        <a class="numero" data-whatsapp href="https://wa.me/51947674095"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp</span><svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>
         <a class="btn btn--claro" href="#servicios">Armar mi solicitud</a>
       </div>
     </div>
@@ -166,8 +162,8 @@
   <div class="caja">
     <div class="pie__fila">
       <nav aria-label="Pie de página"><a href="#servicios">Servicios</a><a href="#nosotros">Nosotros</a><a href="#muestra">Prueba tu web</a><a href="#proceso">Cómo trabajamos</a></nav>
-      <p>Atención previa coordinación<br><a data-whatsapp href="https://wa.me/51947674095">WhatsApp: 947 674 095</a></p>
-      <small>© <span id="anio">2026</span> SysConex. Todos los derechos reservados. Fotos de muestra: Unsplash.</small>
+      <p>Atención previa coordinación<br><a data-whatsapp href="https://wa.me/51947674095">Escríbenos por WhatsApp</a></p>
+      <small>© <span id="anio">2026</span> SysConex. Todos los derechos reservados.</small>
     </div>
   </div>
   <svg class="pie__nombre" viewBox="0 0 1000 178" aria-hidden="true"><text x="500" y="172" text-anchor="middle" textLength="970" lengthAdjust="spacingAndGlyphs">SysConex</text></svg>
@@ -183,12 +179,12 @@
   </div>
 </dialog>
 
-<script src="js/config.js"></script>
-<script src="js/app.js"></script>
-<script src="js/muestra.js"></script>
+<script src="js/config.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
+<script src="js/muestra.js?v=3"></script>
 <script type="module">
   // Si el equipo no soporta 3D, queda una fotografía de fondo.
-  import("./js/edificio.js").then(() => import("./js/dioramas.js")).catch((e) => { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); });
+  import("./js/edificio.js?v=3").then(() => import("./js/dioramas.js?v=3")).catch((e) => { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); });
 </script>
 </body>
 </html>

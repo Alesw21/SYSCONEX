@@ -650,7 +650,7 @@ function cuadro() {
 }
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) reloj.getDelta(); }).observe(lienzo);
 
-export { THREE, camioneta, M, luz, mat, malla, caja, cil, esf, textura, rr };
+export { THREE, fusionar, modesta, logo, nombre, M, luz, mat, malla, caja, cil, esf, textura, rr };
 document.fonts.load("700 100px Saira").finally(() => {
   // Los textos de pantallas y letreros se redibujan si la fuente llegó después.
   const c = nombre.image.getContext("2d"); c.clearRect(0, 0, 1400, 300); c.fillStyle = "#fff"; c.fillText("SysConex", 700, 162); nombre.needsUpdate = true;

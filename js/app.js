@@ -153,7 +153,10 @@
 
   $("areas").addEventListener("click", (e) => {
     const b = e.target.closest(".area");
-    if (b) elegirArea(Number(b.dataset.i));
+    if (!b) return;
+    elegirArea(Number(b.dataset.i));
+    // En celular y tablet se acomoda la pantalla para que el ambiente 3D y sus opciones se vean completos
+    if (innerWidth < 1000 && Math.abs($("servicios").getBoundingClientRect().top) > 6) $("servicios").scrollIntoView();
   });
   $("marcas").addEventListener("click", (e) => {
     const b = e.target.closest(".marca3d");

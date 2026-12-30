@@ -283,19 +283,90 @@ let leds;
 /* ---------- Azotea ---------- */
 const yT = yTecho + G;
 const nombre = textura(1400, 300, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = "#fff"; c.font = "700 235px Saira, sans-serif"; c.textBaseline = "middle"; c.textAlign = "center"; c.fillText("SysConex", w / 2, h / 2 + 12); });
-const letreroM = new THREE.MeshBasicMaterial({ map: nombre, transparent: true, color: new THREE.Color(0xd9ffd2).multiplyScalar(0) });
-malla(TORRE ? new THREE.PlaneGeometry(4.35, 0.932) : new THREE.PlaneGeometry(5.1, 1.093), letreroM, edificio, TORRE ? 0.72 : 1.1, yT + 1.02, 1.45);
-const logo = new THREE.TextureLoader().load("assets/sysconex-icon.png"); logo.colorSpace = THREE.SRGBColorSpace;
-const logoM = new THREE.MeshBasicMaterial({ map: logo, color: 0x000000 });
-const kL = TORRE ? 0.86 : 1, xL = TORRE ? -2.12 : -2.35;
-caja(edificio, mat.canto, 1.28 * kL, 1.28 * kL, 0.16, xL, yT + 1 - 0.64 * kL, 1.34, 0.12); malla(new THREE.PlaneGeometry(1.16 * kL, 1.16 * kL), logoM, edificio, xL, yT + 1, 1.425);
-for (const x of TORRE ? [-2.4, -1.85, -0.9, 0.7, 2.3] : [-2.7, -2, -1, 0.4, 1.8, 3.2]) caja(edificio, mat.metal, 0.05, 0.5, 0.05, x, yT, 1.3, 0);
-caja(edificio, mat.metal, TORRE ? 5.1 : 6.7, 0.05, 0.05, TORRE ? 0.05 : 0.35, yT + 0.36, 1.3, 0);
-for (const x of TORRE ? [1.5] : [2.4, 3.9]) { caja(edificio, mat.blanco, 1.15, 0.75, 0.9, x, yT, -0.9, 0.04); cil(edificio, mat.grafito, 0.32, 0.32, 0.05, x, yT + 0.74, -0.9, 32); }
+const logo = new THREE.TextureLoader().load("assets/sysconex-icon.png", () => pintarLetrero()); logo.colorSpace = THREE.SRGBColorSpace;
+// Letrero: un panel compacto con marco encendido, apoyado en la azotea
+const tLetrero = textura(1024, 272, () => {});
+function pintarLetrero() {
+  const c = tLetrero.image.getContext("2d");
+  c.clearRect(0, 0, 1024, 272); c.fillStyle = "#0a1c16"; c.fillRect(0, 0, 1024, 272);
+  c.strokeStyle = "#9be28c"; c.lineWidth = 9; c.beginPath(); c.roundRect(16, 16, 992, 240, 34); c.stroke();
+  if (logo.image) { c.save(); c.beginPath(); c.roundRect(52, 52, 168, 168, 30); c.clip(); c.drawImage(logo.image, 52, 52, 168, 168); c.restore(); }
+  c.fillStyle = "#f1f7ee"; c.font = "600 150px Saira, sans-serif"; c.textBaseline = "middle"; c.textAlign = "left"; c.fillText("SysConex", 258, 145, 710);
+  tLetrero.needsUpdate = true;
+}
+pintarLetrero();
+const letreroM = new THREE.MeshBasicMaterial({ map: tLetrero, color: 0x000000 });
+const wL = TORRE ? 2.5 : 3.3, hL = wL * 0.2656, xL = TORRE ? -1.2 : -2.7, yL = yT + 0.34;
+caja(edificio, mat.negro, wL + 0.1, hL + 0.1, 0.16, xL, yL - 0.05, 1.3, 0.05); malla(new THREE.PlaneGeometry(wL, hL), letreroM, edificio, xL, yL + hL / 2, 1.386);
+for (const s of [-1, 1]) { caja(edificio, mat.metal, 0.07, 0.4, 0.07, xL + s * wL * 0.36, yT, 1.3, 0); const r = caja(edificio, mat.metal, 0.05, 0.95, 0.05, xL + s * wL * 0.36, yT - 0.05, 0.95, 0); r.rotation.x = 0.75; }
+// equipos: climatización, paneles solares, parabólica y antena
+for (const x of TORRE ? [0.75] : [2.2, 3.7]) { caja(edificio, mat.blanco, 1.15, 0.75, 0.9, x, yT, -0.9, 0.04); cil(edificio, mat.grafito, 0.32, 0.32, 0.05, x, yT + 0.74, -0.9, 32); }
 for (let i = 0; i < (TORRE ? 2 : 3); i++) { const x = (TORRE ? -1.9 : -4.3) + i * 1.4, p = caja(edificio, M(0x17406b, 0.2, 0.5), 1.25, 0.05, 0.95, x, yT + 0.3, -1, 0.01); p.rotation.x = 0.42; caja(edificio, mat.metal, 0.05, 0.3, 0.05, x, yT, -1.1, 0); }
-const xA = X2 - 0.47;
-cil(edificio, mat.metal, 0.025, 0.05, 2.7, xA, yT, 0.6, 10); for (const y of [1.3, 1.8, 2.25]) caja(edificio, mat.metal, 0.6 - y * 0.12, 0.03, 0.03, xA, yT + y, 0.6, 0);
-const baliza = luz(0xff5a48, 2); esf(edificio, baliza, 0.06, xA, yT + 2.75, 0.6);
+const parabolica = new THREE.Group(); parabolica.position.set(TORRE ? 0.95 : 1.1, yT, 0.75); escena.add(parabolica);
+{
+  const g = parabolica; cil(g, mat.metal, 0.05, 0.08, 0.5, 0, 0, 0, 12); cil(g, mat.grafito, 0.2, 0.24, 0.08, 0, 0, 0, 20);
+  const p = new THREE.Group(); p.position.y = 0.62; p.rotation.x = -0.75; g.add(p);
+  const d = malla(new THREE.SphereGeometry(0.72, 28, 10, 0, Math.PI * 2, 0, 0.72), M(0xf3f5f1, 0.4, 0, { side: THREE.DoubleSide }), p, 0, 0, 0.6); d.rotation.x = -Math.PI / 2;
+  const b = cil(p, mat.metal, 0.012, 0.012, 0.5, 0, 0, 0, 6); b.rotation.x = Math.PI / 2; b.position.set(0, 0, 0.14); esf(p, luz(0x9dff8f, 1.6), 0.05, 0, 0, 0.42);
+}
+const xA = X2 - 0.47, hA = 2.3;
+cil(edificio, mat.metal, 0.025, 0.05, hA, xA, yT, 0.6, 10); for (const y of [1, 1.45, 1.85]) caja(edificio, mat.metal, 0.6 - y * 0.14, 0.03, 0.03, xA, yT + y, 0.6, 0);
+const baliza = luz(0xff5a48, 2); esf(edificio, baliza, 0.06, xA, yT + hA + 0.05, 0.6);
+// jardineras y guirnalda de luces al borde
+for (const x of TORRE ? [0.5, 1.5] : [0.3, 1.9, 3.5]) { caja(edificio, mat.madera2, 0.95, 0.24, 0.3, x, yT, 1.72, 0.03); for (let i = 0; i < 5; i++) malla(new THREE.IcosahedronGeometry(0.17 + (i % 2) * 0.05, 1), i % 2 ? mat.hoja : mat.hoja2, edificio, x - 0.36 + i * 0.18, yT + 0.33 + (i % 3) * 0.03, 1.72); }
+{
+  const x0 = xL + wL / 2 + 0.15, x1 = X2 - 0.05, n = TORRE ? 9 : 17, foquito = luz(0xffd68f, 1.5), cz = 1.95;
+  for (const x of [x0, x1]) cil(edificio, mat.negro, 0.022, 0.022, 1, x, yT, cz, 8);
+  const y = (k) => yT + 1 - Math.sin(k * Math.PI) * 0.26;
+  cable(edificio, Array.from({ length: 9 }, (_, i) => [x0 + (x1 - x0) * i / 8, y(i / 8), cz]), 0x1a2623, 0.01);
+  for (let i = 1; i < n; i++) esf(edificio, foquito, 0.038, x0 + (x1 - x0) * i / n, y(i / n) - 0.05, cz);
+}
+// ondas de señal que salen de la antena
+const ondas = [0, 1, 2].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: textura(256, 256, (c) => { c.strokeStyle = "#a9f5a0"; c.lineWidth = 5; c.beginPath(); c.arc(128, 128, 120, 0, 7); c.stroke(); }), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.position.set(xA, yT + hA + 0.05, 0.6); escena.add(s); return s; });
+// dron de inspección que recorre el costado del edificio
+const dron = new THREE.Group(), helices = []; escena.add(dron);
+{
+  const g = dron, aspa = new THREE.MeshBasicMaterial({ color: 0xd8f5e2, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false });
+  g.scale.setScalar(TORRE ? 1.45 : 1.5);
+  caja(g, M(0xf3f5f1, 0.4, 0, { emissive: 0x6f8a80, emissiveIntensity: 0.6 }), 0.5, 0.15, 0.32, 0, 0, 0, 0.07); caja(g, mat.verde, 0.51, 0.035, 0.33, 0, 0.05, 0, 0.015);
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const b = caja(g, mat.grafito, 0.36, 0.035, 0.05, x * 0.28, 0.07, z * 0.2, 0.01); b.rotation.y = -Math.atan2(z * 0.2, x * 0.28);
+    cil(g, mat.negro, 0.035, 0.035, 0.09, x * 0.42, 0.06, z * 0.3, 10);
+    const d = malla(new THREE.CircleGeometry(0.21, 24), aspa, g, x * 0.42, 0.165, z * 0.3); d.rotation.x = -Math.PI / 2;
+    const h = caja(g, mat.negro, 0.4, 0.008, 0.025, x * 0.42, 0.155, z * 0.3, 0); helices.push(h);
+    esf(g, luz(z > 0 ? 0x86ff7d : 0xff5a48, 1.8), 0.022, x * 0.42, 0.05, z * 0.3);
+  }
+  esf(g, mat.negro, 0.085, 0, -0.04, 0.1); esf(g, luz(0xc9fff0, 2), 0.028, 0, -0.06, 0.18);
+  const cono = malla(new THREE.ConeGeometry(0.62, 1.9, 28, 1, true).translate(0, -0.95, 0), new THREE.MeshBasicMaterial({ color: 0xa8ffdc, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false, fog: false }), g, 0, -0.05, 0.1); cono.rotation.z = -0.5;
+}
+
+/* ---------- Cielo y ciudad al fondo de la portada (planos pintados: casi no cuestan) ---------- */
+const horizonte = new THREE.Group(); escena.add(horizonte);
+{
+  let n = 11; const az = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  const plano = (map, w, h, x, y, z, o) => { const m = malla(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: true, fog: false, depthWrite: false }), horizonte, x, y, z); m.renderOrder = o; return m; };
+  const base = TORRE ? 13 : 6.5; // altura de la azotea: el resplandor nace detrás de ella
+  plano(textura(2048, 646, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#07120f"); g.addColorStop(0.3, "#0a201d"); g.addColorStop(0.52, "#143a37"); g.addColorStop(0.68, "#23544c"); g.addColorStop(1, "#0a1d18"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) { const y = az() * h * 0.5; c.fillStyle = `rgba(226,255,240,${0.15 + az() * 0.6 * (1 - y / h)})`; c.beginPath(); c.arc(az() * w, y, 0.5 + az() * 0.9, 0, 7); c.fill(); }
+  }), 190, 60, -14, base + 2, -40, -10);
+  const ciudadela = (alto0, alto1, cuerpo, borde, k) => textura(2048, 1024, (c, w, h) => {
+    c.clearRect(0, 0, w, h);
+    for (let x = 0; x < w - 40;) {
+      const b = Math.min(w - x, 74 + az() * 110), a = h * (alto0 + az() * az() * (alto1 - alto0)), y0 = h - a;
+      const g = c.createLinearGradient(0, y0, 0, h); g.addColorStop(0, borde); g.addColorStop(0.5, cuerpo); g.addColorStop(1, "#081511"); c.fillStyle = g; c.fillRect(x, y0, b - 6, a);
+      if (az() < 0.5) c.fillRect(x + b * 0.25, y0 - 16, b * 0.4, 16);
+      if (az() < 0.3) { c.fillRect(x + b * 0.5, y0 - 62, 3, 62); c.fillStyle = "#ff6a55"; c.beginPath(); c.arc(x + b * 0.5 + 1.5, y0 - 63, 4, 0, 7); c.fill(); }
+      const f = az() < 0.6 ? "255,205,140" : "160,236,214";
+      for (let y = y0 + 16; y < h - 20; y += 23) for (let q = x + 10; q < x + b - 22; q += 18) if (az() < 0.36) { c.fillStyle = `rgba(${f},${(0.25 + az() * 0.6) * k})`; c.fillRect(q, y, 9, 12); }
+      x += b + (az() < 0.25 ? az() * 26 : 0);
+    }
+  });
+  const capa = (map, h, z, o) => { const w = h * 2; for (let i = -2; i <= 2; i++) plano(map, w, h, -8 + i * w, -0.6 + h / 2, z, o); };
+  const e = TORRE ? 24 : 16;
+  capa(ciudadela(0.46, 0.92, "#12302d", "#1e4541", 0.5), e, -27, -9);
+  capa(ciudadela(0.26, 0.72, "#0c221e", "#16382f", 0.85), e, -14, -8);
+}
 // cámara exterior
 {
   const g = new THREE.Group(); g.position.set(X2 + 0.16, yTecho - 0.72, 1.55); edificio.add(g);
@@ -491,12 +562,20 @@ const tg = Math.tan((camara.fov * Math.PI) / 360) * 2;
 const dist = (w, h, fx, fy) => Math.max(w / (tg * (W / H) * fx), h / (tg * fy));
 const caja0 = document.getElementById("inicio"), titular = caja0.querySelector("h1"), bloque = caja0.querySelector(".portada__pie"), selector = document.getElementById("areas"), titulo = servicios.querySelector("h2");
 const alto = (e, base) => { const a = e.getBoundingClientRect(), b = base.getBoundingClientRect(); return [a.top - b.top, a.bottom - b.top]; };
+// En celular y tablet, el ambiente elegido siempre entra completo en el hueco libre entre la cabecera (o el título) y las pestañas,
+// aunque la persona se haya desplazado un poco.
+const hueco = { a: 0, b: 200, d: V3(0, 0, 1) }, barra = document.getElementById("cabecera");
+function encajar() {
+  const s = scrollY - servicios.offsetTop, b = hueco.b - s, a = Math.min(b - 96, Math.max(barra.offsetHeight + 6, hueco.a - s)), h = b - a;
+  B.pos.copy(B.mira).addScaledVector(hueco.d, dist(5.5, 3.3, 1, Math.min(0.7, h / H)) + 1.9);
+  B.ox = 0; B.oy = 0.5 - (a + h / 2) / H;
+}
 function encuadres() {
   const sup = alto(titular, caja0)[1], inf = alto(bloque, caja0)[0];
   // A: portada
   if (TORRE) { // la torre arranca justo bajo el titular y se pierde tras los botones
-    const pxu = (W * 0.61) / T, d = H / (tg * pxu);
-    A.mira.set(0.25, yT + 1.75 - (H / 2 - sup + 2) / pxu, 0.6);
+    const pxu = (W * 0.63) / T, d = H / (tg * pxu);
+    A.mira.set(0.25, yT + 2.35 - (H / 2 - sup - 14) / pxu, 0.6);
     A.pos.copy(A.mira).addScaledVector(V3(0.46, 0.07, 1).normalize(), d + 1.5);
     A.ox = A.oy = 0; limite = inf - 44; subida = Math.max(0, A.mira.y - 2.2);
   } else {
@@ -509,9 +588,8 @@ function encuadres() {
   const c = areas[activa].centro, dB = V3(c.x < 0 ? 0.2 : 0.3, 0.1, 1).normalize();
   B.mira.copy(c);
   if (estrecho) {
-    const a = alto(titulo, servicios)[1] + 6, b = alto(selector, servicios)[0] - 6, h = Math.max(110, b - a);
-    B.pos.copy(c).addScaledVector(TORRE ? V3(0.14, 0.09, 1).normalize() : dB, dist(5.3, 3.15, 1, Math.min(0.7, h / H)) + 1.9);
-    B.ox = 0; B.oy = 0.5 - (a + h / 2) / H;
+    hueco.a = alto(titulo, servicios)[1] + 8; hueco.b = alto(selector, servicios)[0] - 8; hueco.d = TORRE ? V3(0.14, 0.09, 1).normalize() : dB;
+    encajar();
   } else { B.pos.copy(c).addScaledVector(dB, dist(5.8, 3.6, 0.47, 0.7) + 2.4); B.ox = -0.225; B.oy = -0.03; }
   // C: la ciudad
   C.mira.set(0, TORRE ? 3.6 : 2, 1);
@@ -578,12 +656,13 @@ function cuadro() {
   ajustarCalidad(real);
   let p = lim((scrollY / (servicios.offsetTop - 60)) * 1.08);
   p = MOV ? suave(p) : p > 0.5 ? 1 : 0;
+  if (estrecho && p > 0) encajar();
   meta.pos.lerpVectors(A.pos, B.pos, p); meta.mira.lerpVectors(A.mira, B.mira, p);
   meta.ox = A.ox + (B.ox - A.ox) * p; meta.oy = A.oy + (B.oy - A.oy) * p;
   // acercamiento al equipo elegido
   foco.k += ((t < foco.hasta ? 1 : 0) - foco.k) * (1 - Math.exp(-dt * 4.5));
   const fk = foco.k * p;
-  if (fk > 0.002) { const d = V3().subVectors(meta.pos, meta.mira), c = meta.mira.clone().lerp(foco.p, 0.62 * fk); meta.mira.copy(c); meta.pos.copy(c).addScaledVector(d, 1 - 0.4 * fk); }
+  if (fk > 0.002) { const d = V3().subVectors(meta.pos, meta.mira), c = meta.mira.clone().lerp(foco.p, (estrecho ? 0.12 : 0.62) * fk); meta.mira.copy(c); meta.pos.copy(c).addScaledVector(d, 1 - (estrecho ? 0.06 : 0.4) * fk); }
   // hacia la ciudad de "Nosotros"
   const yN = nosotros.offsetTop, tramo = nosotros.offsetHeight - H;
   let q = lim((scrollY - yN + H * 0.95) / (H * 0.95)); q = MOV ? suave(q) : q > 0.5 ? 1 : 0;
@@ -601,7 +680,7 @@ function cuadro() {
     });
   }
   const k = primero || !MOV ? 1 : 1 - Math.exp(-dt * 5.2);
-  vista.pos.lerp(meta.pos, k); vista.mira.lerp(meta.mira, k); vista.ox += (meta.ox - vista.ox) * k; vista.oy += (meta.oy - vista.oy) * k;
+  vista.pos.lerp(meta.pos, k); vista.mira.lerp(meta.mira, k); vista.ox += (meta.ox - vista.ox) * k; vista.oy += (meta.oy - vista.oy) * (estrecho && p > 0.98 && !q && !primero ? 1 - Math.exp(-dt * 22) : k);
   px += (mx - px) * (1 - Math.exp(-dt * 3)); py += (my - py) * (1 - Math.exp(-dt * 3));
   const giro = MOV ? Math.sin(t * 0.22) * (TORRE ? 0.09 : 0.05) * (1 - p * (1 - q * 0.9)) + px * (0.3 - p * 0.2) : 0, r = V3().subVectors(vista.pos, vista.mira);
   r.applyAxisAngle(V3(0, 1, 0), giro); r.y -= py * (2.4 - p * 1.7);
@@ -624,7 +703,18 @@ function cuadro() {
     a.encendidos.forEach((m, j) => m.color.copy(a.encendidos.colores[j]).multiplyScalar(0.04 + v * 0.96));
   });
   const s = lim((t - (TORRE ? 2.1 : 1.5)) * 2);
-  letreroM.color.setHex(0xd9ffd2).multiplyScalar(s * 1.25); letreroM.opacity = 0.1 + s * 0.9; logoM.color.setScalar(0.1 + s * 0.95);
+  letreroM.color.setScalar((0.12 + s * 0.98) * (1 - 0.92 * p * (1 - q)));
+  horizonte.visible = q < 0.5; if (horizonte.visible) horizonte.children.forEach((m) => { m.material.opacity = 1 - q * 2; });
+  // azotea viva: señal, parabólica y dron
+  const arriba = p < 0.9; dron.visible = arriba; 
+  ondas.forEach((o, i) => { const f = MOV ? (t * 0.36 + i / 3) % 1 : (i + 1) / 4; o.visible = arriba && s > 0; o.scale.setScalar(0.2 + f * 2.1); o.material.opacity = (1 - f) * 0.55 * s * (1 - p); });
+  parabolica.rotation.y = MOV ? Math.sin(t * 0.35) * 0.7 : 0.4;
+  if (arriba) {
+    const f = MOV ? t : 2, llega = MOV ? 1 - Math.pow(1 - lim((t - 1.6) / 2.2), 3) : 1;
+    dron.position.set(X2 + (TORRE ? 1.15 : 0.8) + Math.sin(f * 0.5) * 0.22 + (1 - llega) * 5, yTecho + (TORRE ? 1.15 : 1.9) + Math.sin(f * 0.38) * 0.5 + Math.sin(f * 2.1) * 0.04 + (1 - llega) * 2, TORRE ? 0.6 : 1);
+    dron.rotation.set(0.06, -0.5 + Math.sin(f * 0.3) * 0.35, -Math.cos(f * 0.5) * 0.09 + (1 - llega) * 0.25);
+    if (MOV) helices.forEach((h, i) => { h.rotation.y += dt * (i % 2 ? 31 : -31); });
+  }
   baliza.color.setHex(0xff5a48).multiplyScalar(0.5 + Math.max(0, Math.sin(t * 2)) * 2);
   const fuera = p > 0.3 && q < 0.6 ? -12 : xVan;
   if (MOV) camioneta.position.x += (fuera - camioneta.position.x) * (1 - Math.exp(-dt * 2.2)); else camioneta.position.x = fuera;
@@ -653,7 +743,7 @@ new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) rel
 export { THREE, fusionar, modesta, logo, nombre, M, luz, mat, malla, caja, cil, esf, textura, rr };
 document.fonts.load("700 100px Saira").finally(() => {
   // Los textos de pantallas y letreros se redibujan si la fuente llegó después.
-  const c = nombre.image.getContext("2d"); c.clearRect(0, 0, 1400, 300); c.fillStyle = "#fff"; c.fillText("SysConex", 700, 162); nombre.needsUpdate = true;
+  const c = nombre.image.getContext("2d"); c.clearRect(0, 0, 1400, 300); c.fillStyle = "#fff"; c.fillText("SysConex", 700, 162); nombre.needsUpdate = true; pintarLetrero();
   medir();
   // Los focos proyectan sombra desde el primer cuadro aunque empiecen apagados.
   areas.forEach((a) => { a.s.intensity = a.fuerza; });

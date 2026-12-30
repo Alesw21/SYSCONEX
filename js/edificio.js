@@ -454,6 +454,7 @@ function fusionar(grupo, moviles, destino) {
 fusionar(edificio, new Set([camioneta, areas[1].cono, leds, ...areas[0].giran]), escena);
 
 /* ---------- Ciudad de "Nosotros": la fibra sale de la sede y conecta cuatro negocios ---------- */
+const barrio = new THREE.Group(); escena.add(barrio);
 const ciudad = new THREE.Group(); ciudad.visible = false; escena.add(ciudad);
 const eC = TORRE ? 1 : 1.42, SUELO = -0.6;
 const clientes = [[-8.6, -6.5], [8.6, -3.2], [-7.8, 7.2], [8.2, 9]].map(([x, z]) => ({ x: x * eC, z: z * eC, luces: [], n: 0 }));
@@ -523,6 +524,20 @@ const clientes = [[-8.6, -6.5], [8.6, -3.2], [-7.8, 7.2], [8.2, 9]].map(([x, z])
   const iv = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.42, 0.55), new THREE.MeshBasicMaterial(), vent.length);
   vent.forEach(([x, y, z, g, k], i) => { o.position.set(x, SUELO + y, z); o.rotation.set(0, g, 0); o.scale.setScalar(1); o.updateMatrix(); iv.setMatrixAt(i, o.matrix); iv.setColorAt(i, col.setHex(k < 0.7 ? 0xffc98a : 0x9fe8d2).multiplyScalar(0.22 + k * 0.4)); });
   ciudad.add(im, iv);
+  // En computadora los mismos vecinos rodean la sede desde la portada: los costados no quedan vacíos
+  if (!TORRE) {
+    const copia = (de, lista, sirve) => {
+      const ids = lista.map((v, i) => i).filter((i) => sirve(lista[i])), n = new THREE.InstancedMesh(de.geometry, de.material, ids.length), m = new THREE.Matrix4(), c = new THREE.Color();
+      ids.forEach((i, k) => { de.getMatrixAt(i, m); n.setMatrixAt(k, m); de.getColorAt(i, c); n.setColorAt(k, c); }); barrio.add(n);
+    };
+    const cerca = (x, z) => z < 5 || (x < -14 && z < 19);
+    // calle iluminada que llega desde la izquierda hasta la sede
+    const zC = 5.6, n = 26, rayas = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1, 0.02, 0.1), luz(0x9fc4b0, 0.5), n), mR = new THREE.Matrix4();
+    for (let i = 0; i < n; i++) rayas.setMatrixAt(i, mR.setPosition(-10.5 - i * 2.2, SUELO + 0.05, zC)); barrio.add(rayas);
+    caja(barrio, M(0x14231f, 0.95), 62, 0.04, 3, -40.2, SUELO, zC, 0).castShadow = false;
+    for (let i = 0; i < 6; i++) { const x = -11.5 - i * 5.5, z = zC - 1.9; cil(barrio, mat.negro, 0.04, 0.06, 2.1, x, SUELO, z, 8).castShadow = false; esf(barrio, luz(0xffdca6, 1.5), 0.15, x, SUELO + 2.2, z); charco(barrio, x, SUELO + 0.07, z + 0.9, 6, 4.6); }
+    copia(im, cajas, ([x, z]) => cerca(x, z)); copia(iv, vent, ([x, , z]) => cerca(x, z - 2));
+  }
 }
 
 /* ---------- Posproceso ---------- */
@@ -599,6 +614,8 @@ function encuadres() {
 function medir() {
   W = lienzo.clientWidth; H = lienzo.clientHeight;
   estrecho = W < 1000;
+  // En gráficas modestas se limita la cantidad de puntos por cuadro para que las pantallas grandes sigan fluidas
+  if (ligera) render.setPixelRatio(Math.min(nivel >= 3 ? 0.8 : 1, Math.max(0.7, Math.sqrt(1.35e6 / Math.max(1, W * H)))));
   render.setSize(W, H, false);
   comp?.setPixelRatio(render.getPixelRatio()); comp?.setSize(W, H);
   camara.aspect = W / H;
@@ -704,6 +721,7 @@ function cuadro() {
   });
   const s = lim((t - (TORRE ? 2.1 : 1.5)) * 2);
   letreroM.color.setScalar((0.12 + s * 0.98) * (1 - 0.92 * p * (1 - q)));
+  barrio.visible = !estrecho && !ciudad.visible;
   horizonte.visible = q < 0.5; if (horizonte.visible) horizonte.children.forEach((m) => { m.material.opacity = 1 - q * 2; });
   // azotea viva: señal, parabólica y dron
   const arriba = p < 0.9; dron.visible = arriba; 

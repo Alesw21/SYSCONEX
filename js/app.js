@@ -1,33 +1,23 @@
 /* ============================================================================
- SysConex - CATÁLOGO DE SERVICIOS Y SUBSERVICIOS (VERSIÓN DOCUMENTADA)
- 01. DEMO_SERVICES: cuatro tarjetas principales; conserva tus fotografías.
- 02. DEMO_SUBSERVICES: opciones detalladas; agrega nuevas aquí en modo demo.
- 03. fetchServices / fetchSubservices: lectura pública de Supabase.
- 04. renderServices: tarjetas y búsqueda por nombres de subservicios.
- 05. openDetail: abre panel al tocar foto, título o cualquier parte de tarjeta.
- 06. selectedKeys: guarda selecciones en el navegador (localStorage).
- 07. renderCart / sendQuote: resumen detallado para WhatsApp.
+ SysConex: catálogo, selección de servicios y solicitud por WhatsApp.
+ 01. DEMO_SERVICES / DEMO_SUBSERVICES: edita aquí los servicios sin Supabase.
+ 02. loadCatalog: lee Supabase si config.js tiene URL y clave pública.
+ 03. renderAreas / renderDetalle: sección Servicios.
+ 04. renderSolicitud / enviar: panel y mensaje de WhatsApp.
  ============================================================================ */
 (() => {
   "use strict";
   const config = window.ALEX_CONFIG;
   const $ = (id) => document.getElementById(id);
-  const grid = $("servicesGrid");
-  const searchInput = $("searchInput");
-  const status = $("catalogStatus");
-  const filterContainer = $("categoryFilters");
 
-  // 01. TARJETAS PRINCIPALES: cambia nombre, texto o ruta de imagen aquí.
-  // Si conectas Supabase, las tarjetas se obtienen de public.servicios.
+  // 01. SERVICIOS
   const DEMO_SERVICES = [
-    { id: 1, nombre: "SOPORTE TÉCNICO", categoria: "Soporte", descripcion: "Diagnóstico, mantenimiento y solución de incidencias en computadoras y laptops.", imagen_url: "assets/Soporte.jpg", destacado: true },
-    { id: 2, nombre: "CIRCUITO CERRADO DE TELEVISIÓN (CCTV)", categoria: "Camaras", descripcion: "Instalación, mantenimiento y configuración de cámaras de seguridad.", imagen_url: "assets/Camaras.jpg", destacado: true },
-    { id: 3, nombre: "PÁGINA WEB", categoria: "Web", descripcion: "Desarrollo, mantenimiento, dominios y hosting de sitios web.", imagen_url: "assets/Web.jpg", destacado: true },
-    { id: 4, nombre: "CABLEADO ESTRUCTURADO", categoria: "Redes", descripcion: "Redes, racks, cableado, Wi-Fi, servidores y acceso remoto.", imagen_url: "assets/Redes.jpg", destacado: false },
+    { id: 1, nombre: "Soporte técnico", categoria: "Soporte", descripcion: "Diagnóstico, mantenimiento y solución de incidencias en computadoras y laptops.", imagen_url: "assets/Soporte.jpg" },
+    { id: 2, nombre: "Circuito cerrado de televisión (CCTV)", categoria: "Cámaras", descripcion: "Instalación, mantenimiento y configuración de cámaras de seguridad.", imagen_url: "assets/Camaras.jpg" },
+    { id: 3, nombre: "Página web", categoria: "Web", descripcion: "Desarrollo, mantenimiento, dominios y hosting de sitios web.", imagen_url: "assets/Web.jpg" },
+    { id: 4, nombre: "Cableado estructurado", categoria: "Redes", descripcion: "Redes, racks, cableado, Wi-Fi, servidores y acceso remoto.", imagen_url: "assets/Redes.jpg" },
   ];
 
-  // 02. SUBSERVICIOS: el campo servicio_id indica a qué tarjeta pertenece.
-  // Agrega o quita opciones aquí si todavía NO has conectado Supabase.
   const DEMO_SUBSERVICES = [
     ...[
       "Diagnóstico de computadoras y laptops", "Mantenimiento preventivo de equipos",
@@ -59,341 +49,218 @@
     ].map((nombre, i) => ({ id: 400 + i, servicio_id: 4, nombre })),
   ];
 
-  let services = [];
-  let subservices = [];
-  let activeCategory = "Todos";
-  let activeService = null;
-  let selectedKeys = new Set();
-  // Texto libre para la opción «Otros», independiente por cada servicio.
-  // Se conserva en este navegador aunque cierres y vuelvas a abrir la página.
-  let customRequests = {};
-  try {
-    customRequests = JSON.parse(localStorage.getItem("alex_ti_otros") || "{}");
-    if (!customRequests || typeof customRequests !== "object" || Array.isArray(customRequests)) customRequests = {};
-  } catch (_) { customRequests = {}; }
-  const customKey = (service) => String(service.id);
-  const hasCustom = (service) => Boolean(customRequests[customKey(service)]?.enabled);
-  const customText = (service) => String(customRequests[customKey(service)]?.text || "");
-  function customCount() { return services.filter(hasCustom).length; }
+  let services = [], subservices = [], activo = 0;
 
-  try {
-    selectedKeys = new Set(JSON.parse(localStorage.getItem("alex_ti_subservicios") || "[]"));
-  } catch (_) { /* El almacenamiento local es opcional. */ }
+  // Se usan las mismas claves de la versión anterior: nadie pierde su selección.
+  const leer = (clave, defecto) => {
+    try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; } catch (_) { return defecto; }
+  };
+  const guardadas = leer("alex_ti_subservicios", []);
+  let elegidos = new Set(Array.isArray(guardadas) ? guardadas : []);
+  let otros = leer("alex_ti_otros", {});
+  if (typeof otros !== "object" || Array.isArray(otros)) otros = {};
 
-  // Escapar los textos recibidos de Supabase antes de insertarlos en HTML.
-  function escapeHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    })[char]);
-  }
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const clave = (o) => `${o.servicio_id}:${o.id}`;
+  const opciones = (s) => subservices.filter((o) => String(o.servicio_id) === String(s.id));
+  const tieneOtros = (s) => Boolean(otros[s.id]?.enabled);
+  const textoOtros = (s) => String(otros[s.id]?.text || "");
+  const marcadas = (s) => opciones(s).filter((o) => elegidos.has(clave(o)));
+  const cuenta = (s) => marcadas(s).length + Number(tieneOtros(s));
+  const total = () => services.reduce((n, s) => n + cuenta(s), 0);
 
-  // Rutas locales o URL HTTPS. Si la imagen falla, se muestra la ilustración local.
-  function safeImage(url) {
-    const value = String(url || "").trim();
-    if (value.startsWith("assets/") && !value.includes("..")) return value;
-    try { const parsed = new URL(value); if (parsed.protocol === "https:") return parsed.href; }
-    catch (_) { /* Imagen no válida. */ }
-    return "assets/hero-ti.svg";
-  }
-
-  // Clave única compuesta: permite evitar colisiones entre servicios y opciones.
-  const keyFor = (item) => `${item.servicio_id}:${item.id}`;
-  const optionsFor = (service) => subservices.filter((item) => String(item.servicio_id) === String(service.id));
-
-  function persist() {
-    try { localStorage.setItem("alex_ti_subservicios", JSON.stringify([...selectedKeys])); }
-    catch (_) { /* Opcional. */ }
-    try { localStorage.setItem("alex_ti_otros", JSON.stringify(customRequests)); }
-    catch (_) { /* Navegación privada o almacenamiento no disponible. */ }
-    $("cartCount").textContent = selectedKeys.size + customCount();
-  }
-
-  // 03. CONSULTAS SUPABASE: la web solo lee servicios activos.
-  // La tabla subservicios se crea con el SQL adicional incluido en el proyecto.
-  async function fetchTable(table, fields) {
-    const base = config.supabaseUrl.replace(/\/+$/, "");
-    const endpoint = `${base}/rest/v1/${table}?select=${fields}&activo=eq.true&order=id.asc`;
-    const response = await fetch(endpoint, {
-      headers: { apikey: config.supabaseAnonKey, Authorization: `Bearer ${config.supabaseAnonKey}` },
-    });
-    if (!response.ok) throw new Error(`${table}: HTTP ${response.status}`);
-    return response.json();
-  }
-
-  async function loadCatalog() {
-    if (!config.supabaseUrl || !config.supabaseAnonKey) {
-      status.textContent = "Conecta Supabase para administrar servicios y subservicios desde SQL Editor.";
-      return [DEMO_SERVICES, DEMO_SUBSERVICES];
-    }
+  function guardar() {
     try {
-      const [main, details] = await Promise.all([
-        fetchTable(config.supabaseTable || "servicios", "id,nombre,categoria,descripcion,imagen_url,destacado"),
-        fetchTable("subservicios", "id,servicio_id,nombre"),
+      localStorage.setItem("alex_ti_subservicios", JSON.stringify([...elegidos]));
+      localStorage.setItem("alex_ti_otros", JSON.stringify(otros));
+    } catch (_) { /* navegación privada */ }
+    const n = total();
+    document.querySelectorAll("[data-cuenta]").forEach((e) => { e.textContent = n; });
+    document.querySelectorAll(".area").forEach((b, i) => {
+      const c = cuenta(services[i]), e = b.querySelector(".cuenta");
+      e.textContent = c; e.hidden = c === 0;
+    });
+  }
+
+  // 02. SUPABASE (solo lectura de servicios activos)
+  async function tabla(nombre, campos) {
+    const url = `${config.supabaseUrl.replace(/\/+$/, "")}/rest/v1/${nombre}?select=${campos}&activo=eq.true&order=id.asc`;
+    const res = await fetch(url, { headers: { apikey: config.supabaseAnonKey, Authorization: `Bearer ${config.supabaseAnonKey}` } });
+    if (!res.ok) throw new Error(`${nombre}: HTTP ${res.status}`);
+    return res.json();
+  }
+  async function loadCatalog() {
+    if (!config.supabaseUrl || !config.supabaseAnonKey) return [DEMO_SERVICES, DEMO_SUBSERVICES];
+    try {
+      return await Promise.all([
+        tabla(config.supabaseTable || "servicios", "id,nombre,categoria,descripcion,imagen_url,destacado"),
+        tabla("subservicios", "id,servicio_id,nombre"),
       ]);
-      status.textContent = "Servicios y subservicios actualizados desde Supabase.";
-      return [main, details];
     } catch (error) {
       console.error("Error consultando Supabase:", error);
-      status.textContent = config.useDemoOnError
-        ? "Error de conexión: se muestran datos de demostración. Revisa la consola y la configuración."
-        : "No fue posible cargar el catálogo. Revisa Supabase.";
-      return config.useDemoOnError ? [DEMO_SERVICES, DEMO_SUBSERVICES] : [[], []];
+      if (config.useDemoOnError) return [DEMO_SERVICES, DEMO_SUBSERVICES];
+      $("estado").textContent = "No pudimos cargar los servicios. Escríbenos por WhatsApp y te ayudamos.";
+      return [[], []];
     }
   }
 
-  // 04. FILTROS Y BÚSQUEDA: busca también en todos los subservicios.
-  // Ejemplo: escribir «programas» encuentra la tarjeta Soporte técnico.
-  function renderFilters() {
-    const categories = ["Todos", ...new Set(services.map((s) => s.categoria).filter(Boolean))];
-    filterContainer.innerHTML = categories.map((category) => `
-      <button type="button" class="filter-btn ${category === activeCategory ? "active" : ""}"
-        data-category="${escapeHtml(category)}">${escapeHtml(category)}</button>
-    `).join("");
+  // 03. SECCIÓN SERVICIOS
+  const icono = (i) => `<svg class="ico" aria-hidden="true"><use href="#i-${i % 4}"/></svg>`;
+  function renderAreas() {
+    $("areas").innerHTML = services.map((s, i) => `
+      <button class="area" type="button" data-i="${i}" aria-pressed="${i === activo}">
+        ${icono(i)}<span>${esc(s.categoria || s.nombre)}</span><span class="cuenta" hidden>0</span>
+      </button>`).join("");
+    $("areas").classList.toggle("muchas", services.length !== 4);
+    // Etiquetas sobre el edificio de la portada (cuatro ambientes)
+    $("marcas").innerHTML = services.slice(0, 4).map((s, i) => `<button class="marca3d" type="button" data-i="${i}" aria-label="Ver servicios de ${esc(s.nombre)}">${icono(i)}<span>${esc(s.categoria || s.nombre)}</span></button>`).join("");
+  }
+  function renderDetalle() {
+    const s = services[activo];
+    if (!s) { $("detalle").innerHTML = ""; return; }
+    const con = tieneOtros(s);
+    $("detalle").innerHTML = `
+      <h3>${esc(s.nombre)}</h3>
+      <p class="detalle__desc">${esc(s.descripcion)}</p>
+      <div class="opciones" role="group" aria-label="Opciones de ${esc(s.nombre)}">
+        ${opciones(s).map((o) => `<label class="op"><input type="checkbox" data-op="${esc(clave(o))}" ${elegidos.has(clave(o)) ? "checked" : ""}><span>${esc(o.nombre)}</span></label>`).join("")}
+        <label class="op op--otros"><input type="checkbox" id="otrosCheck" ${con ? "checked" : ""}><span>Otro servicio</span></label>
+      </div>
+      <div class="otros" id="otrosCampo" ${con ? "" : "hidden"}>
+        <label for="otrosTexto">Describe el trabajo que necesitas</label>
+        <textarea id="otrosTexto" maxlength="1200" placeholder="Ej.: instalar un software especializado, revisar un servidor">${esc(textoOtros(s))}</textarea>
+      </div>
+      <div class="avance" aria-hidden="true"><i></i></div>
+      <button class="btn" type="button" data-abrir-solicitud>Ver mi solicitud <span class="cuenta" data-cuenta>${total()}</span></button>`;
+  }
+  // La opción marcada vuela hasta "Mi solicitud"
+  function volar(op) {
+    const d = document.querySelector(".solicitud .cuenta");
+    if (!document.documentElement.classList.contains("mov") || !op.animate) return;
+    const a = op.getBoundingClientRect(), b = d.getBoundingClientRect(), v = document.createElement("i");
+    v.className = "vuela"; v.style.cssText = `left:${a.right - 26}px;top:${a.top + 12}px`; document.body.append(v);
+    const x = b.left + b.width / 2 - a.right + 19, y = b.top + b.height / 2 - a.top - 19;
+    v.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${x * 0.45}px,${y * 0.75}px) scale(1.25)`, opacity: 1, offset: 0.55 }, { transform: `translate(${x}px,${y}px) scale(.5)`, opacity: 0.6 }], { duration: 560, easing: "cubic-bezier(.4,0,.2,1)" }).onfinish = () => { v.remove(); d.animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" }); };
+  }
+  function elegirArea(i) {
+    if (!services[i]) return;
+    activo = i;
+    $("areas").style.setProperty("--i", i);
+    document.querySelectorAll(".area").forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+    renderDetalle();
+    document.dispatchEvent(new CustomEvent("area", { detail: i })); // la cámara 3D viaja a ese ambiente
   }
 
-  function renderServices() {
-    const term = searchInput.value.trim().toLocaleLowerCase("es");
-    const filtered = services.filter((service) => {
-      const text = [service.nombre, service.descripcion, service.categoria,
-        ...optionsFor(service).map((option) => option.nombre)].join(" ").toLocaleLowerCase("es");
-      return (activeCategory === "Todos" || service.categoria === activeCategory) && text.includes(term);
+  $("areas").addEventListener("click", (e) => {
+    const b = e.target.closest(".area");
+    if (b) elegirArea(Number(b.dataset.i));
+  });
+  $("marcas").addEventListener("click", (e) => {
+    const b = e.target.closest(".marca3d");
+    if (!b) return;
+    elegirArea(Number(b.dataset.i));
+    $("servicios").scrollIntoView();
+    document.querySelectorAll(".area")[activo]?.focus({ preventScroll: true });
+  });
+  $("detalle").addEventListener("change", (e) => {
+    const s = services[activo];
+    if (e.target.dataset.op) {
+      e.target.checked ? elegidos.add(e.target.dataset.op) : elegidos.delete(e.target.dataset.op);
+    } else if (e.target.id === "otrosCheck") {
+      otros[s.id] = { enabled: e.target.checked, text: textoOtros(s) };
+      $("otrosCampo").hidden = !e.target.checked;
+      if (e.target.checked) $("otrosTexto").focus();
+    } else return;
+    guardar();
+    if (e.target.checked) {
+      const l = opciones(s), i = l.findIndex((o) => clave(o) === e.target.dataset.op);
+      document.dispatchEvent(new CustomEvent("opcion", { detail: { area: activo, i: i < 0 ? 0 : i } })); // la cámara 3D señala el equipo
+      volar(e.target.closest(".op"));
+    }
+  });
+  $("detalle").addEventListener("input", (e) => {
+    if (e.target.id !== "otrosTexto") return;
+    otros[services[activo].id] = { enabled: true, text: e.target.value };
+    guardar();
+  });
+
+  // Celular: las opciones se deslizan de lado, y deslizar sobre la escena cambia de área
+  $("detalle").addEventListener("scroll", (e) => {
+    const l = e.target, b = $("detalle").querySelector(".avance i");
+    if (l.classList?.contains("opciones")) b.style.translate = `${(l.scrollLeft / Math.max(1, l.scrollWidth - l.clientWidth)) * 200}% 0`;
+  }, { capture: true, passive: true });
+  let toque = null;
+  $("servicios").addEventListener("touchstart", (e) => { toque = e.target.closest(".detalle,.areas") ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+  $("servicios").addEventListener("touchend", (e) => {
+    if (!toque) return;
+    const x = e.changedTouches[0].clientX - toque[0], y = e.changedTouches[0].clientY - toque[1];
+    if (Math.abs(x) > 44 && Math.abs(x) > Math.abs(y) * 1.4) elegirArea((activo + (x < 0 ? 1 : services.length - 1)) % services.length);
+  }, { passive: true });
+
+  // 04. SOLICITUD
+  const X = '<svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg>';
+  function renderSolicitud() {
+    const n = total();
+    $("enviar").disabled = n === 0;
+    $("limpiar").hidden = n === 0;
+    $("lista").innerHTML = n ? services.filter(cuenta).map((s) => `
+      <h3>${esc(s.nombre)}</h3>
+      ${marcadas(s).map((o) => `<div class="fila"><span>${esc(o.nombre)}</span><button class="icono" type="button" data-quitar="${esc(clave(o))}" aria-label="Quitar ${esc(o.nombre)}">${X}</button></div>`).join("")}
+      ${tieneOtros(s) ? `<div class="fila"><span>Otros: ${esc(textoOtros(s).trim() || "detalle por confirmar")}</span><button class="icono" type="button" data-quitar-otros="${esc(s.id)}" aria-label="Quitar otros de ${esc(s.nombre)}">${X}</button></div>` : ""}`).join("")
+      : '<div class="vacio"><p>Todavía no marcaste ningún servicio. Elige un área y marca lo que quieres cotizar.</p><button class="btn btn--linea" type="button" data-elegir>Elegir servicios</button></div>';
+  }
+  function actualizar() { guardar(); renderDetalle(); renderSolicitud(); }
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-abrir-solicitud]")) return;
+    renderSolicitud();
+    $("panel").showModal();
+  });
+  $("panel").addEventListener("click", (e) => { if (e.target === $("panel")) $("panel").close(); });
+  $("cerrar").addEventListener("click", () => $("panel").close());
+  $("lista").addEventListener("click", (e) => {
+    if (e.target.closest("[data-elegir]")) { $("panel").close(); $("servicios").scrollIntoView(); return; }
+    const b = e.target.closest("[data-quitar],[data-quitar-otros]");
+    if (!b) return;
+    if (b.hasAttribute("data-quitar")) elegidos.delete(b.dataset.quitar);
+    else delete otros[b.dataset.quitarOtros];
+    actualizar();
+    $("lista").focus();
+  });
+  $("limpiar").addEventListener("click", () => {
+    if (!confirm("¿Eliminar todos los servicios de tu solicitud?")) return;
+    elegidos.clear(); otros = {};
+    actualizar();
+  });
+
+  const whatsapp = (msj) => `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(msj)}`;
+  $("enviar").addEventListener("click", () => {
+    const l = ["Hola, deseo solicitar una cotización a SysConex.", "", "SERVICIOS REQUERIDOS:"];
+    services.filter(cuenta).forEach((s) => {
+      l.push("", s.nombre.toLocaleUpperCase("es"));
+      marcadas(s).forEach((o) => l.push(`- ${o.nombre}`));
+      if (tieneOtros(s)) l.push(`- Otros: ${textoOtros(s).trim() || "Detalle por confirmar"}`);
     });
-    grid.innerHTML = filtered.length ? filtered.map((service) => {
-      const matching = term ? optionsFor(service).filter((option) =>
-        option.nombre.toLocaleLowerCase("es").includes(term)) : [];
-      return `
-        <article class="service-card service-card-clickable" data-open-service="${escapeHtml(service.id)}"
-          role="button" tabindex="0" aria-label="Ver subservicios de ${escapeHtml(service.nombre)}">
-          <div class="service-image">
-            <img src="${escapeHtml(safeImage(service.imagen_url))}" alt="${escapeHtml(service.nombre)}"
-              loading="lazy" onerror="this.onerror=null;this.src='assets/hero-ti.svg'">
-          </div>
-          <div class="service-content">
-            <span class="service-category">${escapeHtml(service.categoria)}</span>
-            <h3>${escapeHtml(service.nombre)}</h3>
-            <p>${escapeHtml(service.descripcion)}</p>
-            ${matching.length ? `<p class="search-matches">Coincidencias: ${matching.map((m) => escapeHtml(m.nombre)).join(" · ")}</p>` : ""}
-            <button type="button" class="select-btn" data-open-service="${escapeHtml(service.id)}">
-              Ver opciones y solicitar cotización ↗
-            </button>
-          </div>
-        </article>`;
-    }).join("") : '<p class="empty-state">No encontramos servicios con esos filtros.</p>';
-  }
-
-  // 05. PANEL DE SUBSERVICIOS.
-  // Primero aparecen los seleccionados; después, los pendientes.
-  // El orden se recalcula al volver a abrir la categoría, sin perder la selección.
-  function renderDetail() {
-    if (!activeService) return;
-    $("detailTitle").textContent = activeService.nombre;
-    $("detailDescription").textContent = "Selecciona el servicio de tu interés";
-    const items = [...optionsFor(activeService)].sort((a, b) =>
-      Number(selectedKeys.has(keyFor(b))) - Number(selectedKeys.has(keyFor(a)))
-    );
-    const choices = items.map((item) => `
-      <label class="detail-option">
-        <input type="checkbox" data-option-key="${escapeHtml(keyFor(item))}"
-          ${selectedKeys.has(keyFor(item)) ? "checked" : ""}>
-        <span>${escapeHtml(item.nombre)}</span>
-      </label>
-    `).join("");
-
-    // «Otros» es una opción adicional por categoría, no requiere cambios en SQL.
-    const enabled = hasCustom(activeService);
-    $("detailItems").innerHTML = `
-      ${choices || '<p class="empty-state">No hay tareas predefinidas. Puedes usar «Otros».</p>'}
-      <div class="custom-service">
-        <label class="detail-option custom-option">
-          <input id="customServiceToggle" type="checkbox" ${enabled ? "checked" : ""}>
-          <span><strong>Otros</strong> — necesito un servicio diferente</span>
-        </label>
-        <div id="customServiceFields" ${enabled ? "" : "hidden"}>
-          <label class="field-label" for="customServiceText">Describe el trabajo que necesitas</label>
-          <textarea id="customServiceText" rows="4" maxlength="1200"
-            placeholder="Ej.: instalar un software especializado, revisar un servidor...">${escapeHtml(customText(activeService))}</textarea>
-          <small>Este detalle también se incluirá en tu solicitud por WhatsApp.</small>
-        </div>
-      </div>`;
-  }
-
-  function openDetail(id) {
-    activeService = services.find((service) => String(service.id) === String(id));
-    if (!activeService) return;
-    renderDetail();
-    $("detailOverlay").hidden = false;
-    $("detailPanel").classList.add("open");
-    $("detailPanel").setAttribute("aria-hidden", "false");
-    document.body.classList.add("no-scroll");
-    $("closeDetail").focus();
-  }
-
-  function closeDetail() {
-    $("detailOverlay").hidden = true;
-    $("detailPanel").classList.remove("open");
-    $("detailPanel").setAttribute("aria-hidden", "true");
-    if (!$("cartPanel").classList.contains("open")) document.body.classList.remove("no-scroll");
-  }
-
-  // 06. MI SOLICITUD: organiza las tareas seleccionadas por categoría.
-  function selectedOptions() {
-    return subservices.filter((item) => selectedKeys.has(keyFor(item)));
-  }
-
-  function renderCart() {
-    const items = selectedOptions();
-    const hasAnything = items.length > 0 || customCount() > 0;
-    $("cartItems").innerHTML = hasAnything ? services.map((service) => {
-      const related = items.filter((item) => String(item.servicio_id) === String(service.id));
-      if (!related.length && !hasCustom(service)) return "";
-      return `
-        <div class="request-group">
-          <h3>${escapeHtml(service.nombre)}</h3>
-          ${related.map((item) => `
-            <div class="cart-item">
-              <div><strong>${escapeHtml(item.nombre)}</strong></div>
-              <button type="button" class="remove-btn" data-remove-key="${escapeHtml(keyFor(item))}">Quitar</button>
-            </div>
-          `).join("")}
-          ${hasCustom(service) ? `
-            <div class="cart-item custom-cart-item">
-              <div><strong>Otros</strong><p>${escapeHtml(customText(service) || "Sin descripción todavía")}</p></div>
-              <button type="button" class="remove-btn" data-remove-custom="${escapeHtml(service.id)}">Quitar</button>
-            </div>` : ""}
-        </div>`;
-    }).join("") : '<p class="empty-state">Selecciona los servicios que deseas cotizar.</p>';
-    persist();
-  }
-
-  function openCart() {
-    closeDetail();
-    renderCart();
-    $("overlay").hidden = false;
-    $("cartPanel").classList.add("open");
-    $("cartPanel").setAttribute("aria-hidden", "false");
-    document.body.classList.add("no-scroll");
-    $("closeCart").focus();
-  }
-
-  function closeCart() {
-    $("overlay").hidden = true;
-    $("cartPanel").classList.remove("open");
-    $("cartPanel").setAttribute("aria-hidden", "true");
-    document.body.classList.remove("no-scroll");
-  }
-
-  // 07. WHATSAPP: prepara el mensaje, pero el cliente confirma su envío.
-  function whatsappUrl(message) {
-    return `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(message)}`;
-  }
-
-  function sendQuote() {
-    const chosen = selectedOptions();
-    if (!chosen.length && !customCount()) {
-      alert("Selecciona al menos un servicio");
-      return;
-    }
-    const lines = ["Hola, deseo solicitar una cotización a SysConex.", "", "SERVICIOS REQUERIDOS:"];
-    services.forEach((service) => {
-      const tasks = chosen.filter((item) => String(item.servicio_id) === String(service.id));
-      if (!tasks.length && !hasCustom(service)) return;
-      lines.push("", service.nombre);
-      tasks.forEach((task) => lines.push(`- ${task.nombre}`));
-      if (hasCustom(service)) lines.push(`- Otros: ${customText(service).trim() || "Detalle por confirmar"}`);
-    });
-    lines.push("", "Quisiera conocer mayor información.");
-    window.open(whatsappUrl(lines.join("\n")), "_blank", "noopener,noreferrer");
-  }
-
-  // EVENTOS DE NAVEGACIÓN, TECLADO Y SELECCIÓN.
-  searchInput.addEventListener("input", renderServices);
-  filterContainer.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-category]");
-    if (!button) return;
-    activeCategory = button.dataset.category;
-    renderFilters();
-    renderServices();
+    l.push("", "Quisiera conocer mayor información.");
+    window.open(whatsapp(l.join("\n")), "_blank", "noopener,noreferrer");
   });
-  grid.addEventListener("click", (event) => {
-    const card = event.target.closest("[data-open-service]");
-    if (card) openDetail(card.dataset.openService);
-  });
-  grid.addEventListener("keydown", (event) => {
-    if (event.target.matches("article[data-open-service]") && (event.key === "Enter" || event.key === " ")) {
-      event.preventDefault();
-      openDetail(event.target.dataset.openService);
-    }
-  });
-  $("detailItems").addEventListener("change", (event) => {
-    const checkbox = event.target.closest("[data-option-key]");
-    if (!checkbox) return;
-    checkbox.checked ? selectedKeys.add(checkbox.dataset.optionKey) : selectedKeys.delete(checkbox.dataset.optionKey);
-    persist();
-    // Se conserva la posición mientras marcas opciones para evitar saltos visuales.
-    // Al reabrir el panel, las seleccionadas aparecerán al principio.
-  });
-  $("detailItems").addEventListener("change", (event) => {
-    if (event.target.id !== "customServiceToggle" || !activeService) return;
-    const id = customKey(activeService);
-    customRequests[id] = { enabled: event.target.checked, text: customText(activeService) };
-    $("customServiceFields").hidden = !event.target.checked;
-    persist();
-    if (event.target.checked) $("customServiceText").focus();
-  });
-  $("detailItems").addEventListener("input", (event) => {
-    if (event.target.id !== "customServiceText" || !activeService) return;
-    const id = customKey(activeService);
-    customRequests[id] = { enabled: true, text: event.target.value };
-    persist();
-  });
-  $("cartItems").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-remove-key], [data-remove-custom]");
-    if (!button) return;
-    // V6: distinguir la presencia del atributo del valor. Así «Otros»
-    // se elimina incluso si el ID es 0 o el texto contiene caracteres especiales.
-    if (button.hasAttribute("data-remove-key")) {
-      selectedKeys.delete(button.getAttribute("data-remove-key"));
-    }
-    if (button.hasAttribute("data-remove-custom")) {
-      const serviceId = button.getAttribute("data-remove-custom");
-      delete customRequests[String(serviceId)];
-    }
-    renderCart(); // También actualiza el contador y localStorage.
-
-  });
-  $("closeDetail").addEventListener("click", closeDetail);
-  $("detailOverlay").addEventListener("click", closeDetail);
-  $("detailConfirm").addEventListener("click", openCart);
-  $("openCart").addEventListener("click", openCart);
-  // V7 — LIMPIAR TODO: elimina subservicios y solicitudes personalizadas.
-  // Se sincroniza el almacenamiento local, el contador y el resumen.
-  $("clearCart").addEventListener("click", () => {
-    if (selectedKeys.size === 0 && customCount() === 0) return;
-    if (!window.confirm("¿Eliminar todos los servicios de tu solicitud?")) return;
-    selectedKeys.clear();
-    customRequests = {};
-    renderCart();
-  });
-  $("closeCart").addEventListener("click", closeCart);
-  $("overlay").addEventListener("click", closeCart);
-  $("sendQuote").addEventListener("click", sendQuote);
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    if ($("detailPanel").classList.contains("open")) closeDetail();
-    else if ($("cartPanel").classList.contains("open")) closeCart();
+  document.querySelectorAll("[data-whatsapp]").forEach((a) => {
+    a.href = whatsapp("Hola, deseo información sobre los servicios de SysConex. ¿Podrían orientarme?");
+    a.target = "_blank"; a.rel = "noopener noreferrer";
   });
 
-  $("year").textContent = new Date().getFullYear();
-  const generalUrl = whatsappUrl("Hola, deseo información sobre los servicios de SysConex. ¿Podrían orientarme?");
-  $("generalWhatsapp").href = generalUrl;
-  $("footerWhatsapp").href = generalUrl;
+  // Cabecera: transparente sobre la portada
+  const cab = () => $("cabecera").classList.toggle("fija", scrollY > 24);
+  addEventListener("scroll", cab, { passive: true }); cab();
+
+  $("anio").textContent = new Date().getFullYear();
 
   (async () => {
     [services, subservices] = await loadCatalog();
-    const valid = new Set(subservices.map(keyFor));
-    selectedKeys = new Set([...selectedKeys].filter((key) => valid.has(key)));
-    persist();
-    renderFilters();
-    renderServices();
+    if (services.length) {
+      const validas = new Set(subservices.map(clave));
+      elegidos = new Set([...elegidos].filter((k) => validas.has(k)));
+    }
+    renderAreas(); renderDetalle(); guardar();
   })();
 })();

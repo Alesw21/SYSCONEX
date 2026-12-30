@@ -1,265 +1,192 @@
 <!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#111d1b" />
-    <meta
-      name="description"
-      content="SysConex: soporte técnico, cámaras de seguridad, redes, desarrollo web y soluciones tecnológicas para empresas."
-    />
-    <title>SysConex | Soluciones Tecnológicas </title>
-    <!-- ESTILOS: aquí se controla la apariencia general y la adaptación a celulares. -->
-    <link rel="stylesheet" href="css/style.css" />
-  </head>
-  <body>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07120f">
+  <title>SysConex | Soporte técnico, cámaras, redes y páginas web</title>
+  <meta name="description" content="SysConex: soporte técnico, cámaras de seguridad, redes, desarrollo web y soluciones tecnológicas para empresas.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SysConex | Soluciones tecnológicas">
+  <meta property="og:description" content="Soporte técnico, cámaras de seguridad, redes y páginas web para empresas y emprendimientos.">
+  <meta property="og:image" content="https://alesw21.github.io/SYSCONEX/assets/Redes.jpg">
+  <link rel="icon" href="assets/sysconex-icon.png">
+  <script>
+    // Animaciones: siguen la preferencia del equipo. Agrega ?animar=1 a la dirección para verlas siempre.
+    if (new URLSearchParams(location.search).has("animar") || !matchMedia("(prefers-reduced-motion:reduce)").matches) document.documentElement.classList.add("mov");
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@100..125,500..700&family=Newsreader:opsz,wght@6..72,400..600&family=Bricolage+Grotesque:wght@400..700&family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<a class="saltar" href="#servicios">Ir a los servicios</a>
+<svg hidden>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3.500 20.500l1.300-4.200A8.500 8.500 0 1 1 8 19.300z"/><path d="M9 8.600c0 3.400 3 6.400 6.400 6.400l1-1.600-2.200-1.200-.9.900a5 5 0 0 1-2.400-2.400l.9-.9L10.600 7.600z"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l.8.8L6.300 5.200M4 12l.8.8 1.500-1.600M4 18l.8.8 1.500-1.600"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-0" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-1" viewBox="0 0 24 24"><path d="M3 9l13-5 3 7-13 5zM7 16v4H3M16 12.500l4 1.500"/></symbol>
+  <symbol id="i-2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h5M7 16h8"/></symbol>
+  <symbol id="i-3" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></symbol>
+  <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 20h6"/></symbol>
+  <symbol id="i-cel" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
+</svg>
 
-    <!-- CABECERA: cambia aquí el nombre comercial y el texto bajo el logotipo. -->
-    <header class="header" id="inicio">
-      <a class="brand" href="#inicio" aria-label="SysConex, inicio">
+<header class="cabecera" id="cabecera">
+  <div class="caja barra">
+    <a class="marca" href="#inicio" aria-label="SysConex, inicio"><img src="assets/sysconex-icon.png" alt="" width="40" height="40"><span>SysConex</span></a>
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <a href="#servicios">Servicios</a><a href="#nosotros">Nosotros</a><a href="#muestra">Prueba tu web</a><a href="#proceso">Cómo trabajamos</a><a href="#contacto">Contacto</a>
+    </nav>
+    <button class="solicitud" type="button" data-abrir-solicitud><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span class="solicitud__txt">Mi solicitud</span><span class="cuenta" data-cuenta>0</span></button>
+  </div>
+</header>
 
-        <!-- MARCA V6: icono extraído del kit de identidad SysConex. -->
-        <img class="brand-icon" src="assets/sysconex-icon.png" alt="" />
-        <span class="brand-words">
-          <strong>Sys<span>Conex</span></strong>
-          <small>SOLUCIONES TECNOLÓGICAS </small>
-        </span>
-      </a>
-      <nav class="nav" aria-label="Navegación principal">
-        <a href="#servicios">Servicios</a><a href="#nosotros">Nosotros</a
-        ><a href="#proceso">Cómo trabajamos</a><a href="#contacto">Contacto</a>
-      </nav>
-      <button
-        id="openCart"
-        class="cart-button"
-        type="button"
-        aria-label="Abrir solicitud de cotización"
-      >
-        Mi solicitud <span id="cartCount">0</span>
-      </button>
-    </header>
-    <main>
-      <!-- PORTADA: cambia los títulos y botones según tu negocio. -->
-      <!-- PORTADA FINAL: video silencioso de fondo, textos y botones originales. -->
-      <section class="hero section-wrap" aria-labelledby="heroTitle">
-        <!-- V10: horizonte de planeta conectado; animación CSS sin video ni dependencias. -->
-        <div class="hero-copy">
-          <p class="eyebrow">TECNOLOGÍA QUE IMPULSA TU NEGOCIO</p>
-          <h1 id="heroTitle">
-            <span class="hero-title-main">Tu empresa <span class="hero-glow">conectada.</span></span>
-            <em>Tu tecnología, <span class="hero-highlight">resuelta.</span></em>
-          </h1>
-          <p>
-            Soporte, cámaras de seguridad, redes y soluciones web con atención
-            personalizada para tu empresa o emprendimiento.
-          </p>
-          <div class="hero-actions">
-            <a class="button primary" href="#servicios">Ver servicios</a
-            ><a class="button ghost" href="#contacto"
-              >Hablemos de tu proyecto</a
-            >
-          </div>
+<main>
+  <!-- ESCENARIO: el edificio 3D (js/edificio.js) acompaña la portada y los servicios -->
+  <div class="escenario">
+    <div class="escenario__pista" aria-hidden="true"><div class="escenario__fijo"><canvas id="lienzo"></canvas></div></div>
 
+    <section class="portada" id="inicio">
+      <div class="marcas" id="marcas"></div>
+      <div class="caja portada__caja">
+        <h1><span>Tu empresa conectada.</span> <span>Tu tecnología, resuelta.</span></h1>
+        <div class="portada__pie">
+        <p>Soporte, cámaras<span class="solo-ancho"> de seguridad</span>, redes y soluciones web<span class="solo-ancho"> con atención personalizada</span> para tu empresa o emprendimiento.</p>
+        <div class="acciones">
+          <a class="btn" href="#servicios">Armar mi solicitud <svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>
+          <a class="btn btn--linea" data-whatsapp href="https://wa.me/51947674095"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> <span><span class="solo-ancho">Hablar por </span>WhatsApp</span></a>
         </div>
-        <!-- VIDEO DE PORTADA: fondo visual, sin sonido, repetición automática. -->
-        <video
-          class="hero-background-video"
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="metadata"
-          aria-hidden="true"
-          tabindex="-1"
-        >
-          <source src="assets/Portada.mp4" type="video/mp4" />
-        </video>
-        <!-- Capa oscura para mantener legibles los títulos sobre el video. -->
-        <div class="hero-video-shade" aria-hidden="true"></div>
-      </section>
-      <!-- SERVICIOS: el contenido de estas tarjetas se carga desde Supabase o desde los datos de ejemplo. -->
-      <section
-        class="section-wrap services"
-        id="servicios"
-        aria-labelledby="servicesTitle"
-      >
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">QUÉ HACEMOS</p>
-            <h2 id="servicesTitle">Soluciones para cada necesidad</h2>
-          </div>
         </div>
+      </div>
+    </section>
 
-        <!-- FILTROS RETIRADOS DE LA VISTA: se mantienen ocultos para compatibilidad con app.js.
-             El usuario entra directamente en las cuatro tarjetas y elige subservicios. -->
-        <div class="filters" hidden aria-hidden="true">
-          <label class="search"
-            ><span class="sr-only">Buscar servicio</span
-            ><input
-              id="searchInput"
-              type="search"
-              placeholder="Buscar servicio o subservicio (ej.: instalación de programas)..."
-              autocomplete="off"
-          /></label>
-          <div
-            id="categoryFilters"
-            class="category-filters"
-            aria-label="Filtrar servicios"
-          ></div>
+    <section class="servicios" id="servicios">
+      <div class="caja servicios__caja">
+        <div class="tablero">
+          <h2>Servicios para tu empresa</h2>
+          <div class="areas" id="areas" role="group" aria-label="Áreas de servicio"></div>
+          <div class="detalle" id="detalle"></div>
+          <p class="estado" id="estado" role="status"></p>
         </div>
-        <div id="servicesGrid" class="services-grid" aria-live="polite"></div>
-        <p id="catalogStatus" class="catalog-status" role="status"></p>
-      </section>
+      </div>
+    </section>
 
-      <!-- NOSOTROS: texto institucional editable. Evita prometer certificaciones que no posees. -->
-      <!-- FONDO NOSOTROS: reemplaza assets/Soporte.jpg en CSS (.about) o usa un video opcional. -->
-       
-      <section class="about section-wrap media-section" id="nosotros">
-        <div>
-          <p class="eyebrow">SOBRE SysConex</p>
+    <!-- NOSOTROS: la cámara se aleja y la fibra conecta cuatro negocios de la ciudad -->
+    <section class="nosotros" id="nosotros">
+      <div class="nosotros__fijo">
+        <div class="caja nosotros__caja">
           <h2>Un aliado tecnológico para tu empresa</h2>
-        </div>
-        <p>
-          Te ayudamos a resolver problemas técnicos, mejorar la conectividad,
-          proteger tus instalaciones y construir una presencia digital
-          profesional. Cada solución se evalúa según tus necesidades reales.
-        </p>
-      </section>
-
-      <!-- PROCESO: explica cómo se convierte una consulta en servicio. -->
-      <!-- PROCESO SIN FONDO GENERAL: cada tarjeta tiene su propia fotografía. -->
-
-      <section class="section-wrap process media-section" id="proceso">
-        <p class="eyebrow">SIMPLE Y DIRECTO</p>
-        <h2>¿Cómo trabajamos?</h2>
-        <div class="steps">
-          <article>
-            <!-- IMAGEN PASO 01: cambia la ruta src por tu fotografía preferida. -->
-            <div class="step-photo"><img src="assets/Soporte.jpg" alt="Atención y diagnóstico técnico" loading="lazy"></div>
-            <span class="step-number">01</span>
-            <h3>Cuéntanos</h3>
-            <p>Elige servicios o describe tu necesidad.</p>
-          </article>
-          <article>
-            <!-- IMAGEN PASO 02: cambia la ruta src por tu fotografía preferida. -->
-            <div class="step-photo"><img src="assets/Redes.jpg" alt="Evaluación de infraestructura y redes" loading="lazy"></div>
-            <span class="step-number">02</span>
-            <h3>Evaluamos</h3>
-            <p>Coordinamos los detalles técnicos y el alcance.</p>
-          </article>
-          <article>
-            <!-- IMAGEN PASO 03: cambia la ruta src por tu fotografía preferida. -->
-            <div class="step-photo"><img src="assets/Camaras.jpg" alt="Cotización de soluciones tecnológicas" loading="lazy"></div>
-            <span class="step-number">03</span>
-            <h3>Cotizamos</h3>
-            <p>Recibes una propuesta según el trabajo requerido.</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- CONTACTO: el botón abre WhatsApp con una consulta general. -->
-      <!-- FONDO CONTACTO: capa difuminada sobre la fotografía, editable en CSS (.contact). -->
-
-      <section class="contact section-wrap media-section" id="contacto">
-        <div>
-          <p class="eyebrow">¿EMPEZAMOS?</p>
-          <h2>Conversemos sobre tu proyecto.</h2>
-          <p>
-            Solicita información, una visita técnica o una cotización sin
-            compromiso.
-          </p>
-        </div>
-        <a
-          id="generalWhatsapp"
-          class="button light"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Contactanos ↗</a
-        >
-      </section>
-    </main>
-
-    <!-- PIE DE PÁGINA: sin imagen repetida; modifica aquí enlaces y marca. -->
-    <footer class="footer">
-      <div class="section-wrap footer-inner">
-        <div>
-          <strong>SysConex</strong>
-          <p>Soluciones tecnológicas para empresas.</p>
-        </div>
-        <div>
-          <h3>Explora</h3>
-          <a href="#servicios">Servicios</a><a href="#nosotros">Nosotros</a
-          ><a href="#proceso">Cómo trabajamos</a>
-        </div>
-        <div>
-          <h3>Contacto</h3>
-          <a
-            id="footerWhatsapp"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            >WhatsApp: 947 674 095</a
-          >
-          <p>Atención previa coordinación</p>
+          <div class="nosotros__pie">
+            <ul class="frases" id="frases">
+              <li class="activa">Resolvemos tus problemas técnicos</li>
+              <li>Mejoramos tu conectividad</li>
+              <li>Protegemos tus instalaciones</li>
+              <li>Construimos tu presencia digital</li>
+            </ul>
+            <p>Cada solución se evalúa según tus necesidades reales.</p>
+          </div>
         </div>
       </div>
-      <div class="section-wrap copyright">
-        © <span id="year"></span> SysConex. Todos los derechos reservados.
+    </section>
+  </div>
+
+  <!-- MUESTRA: simulador de páginas web (js/muestra.js) -->
+  <section class="muestra" id="muestra">
+    <div class="caja">
+      <div class="muestra__cab">
+        <h2>Prueba cómo se vería tu página web</h2>
+        <p>Escribe el nombre de tu negocio y elige un estilo. La muestra cambia al instante.</p>
       </div>
-    </footer>
-
-    <!-- PANEL DE SUBSERVICIOS: se abre al pulsar la fotografía, el título o la tarjeta. -->
-    <div id="detailOverlay" class="overlay" hidden></div>
-    <aside id="detailPanel" class="detail-panel" role="dialog" aria-modal="true" aria-label="Elegir subservicios" aria-hidden="true">
-      <div class="cart-header">
-        <div><p class="eyebrow">PERSONALIZA TU SOLICITUD</p><h2 id="detailTitle">Selecciona las tareas</h2></div>
-        <button id="closeDetail" class="icon-button" type="button" aria-label="Cerrar subservicios">✕</button>
-      </div>
-      <p id="detailDescription" class="detail-description"></p>
-      <div id="detailItems" class="detail-items"></div>
-      <button id="detailConfirm" class="button primary full" type="button">Ver mi solicitud ↗</button>
-    </aside>
-
-    <!-- PANEL DE COTIZACIÓN: funciona como carrito de servicios, sin cobro en línea. -->
-
-    <div id="overlay" class="overlay" hidden></div>
-    <aside
-      id="cartPanel"
-      class="cart-panel"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Solicitud de cotización"
-      aria-hidden="true"
-    >
-      <div class="cart-header">
-        <div>
-          <p class="eyebrow">TU SELECCIÓN</p>
-          <h2>Solicitar cotización</h2>
+      <form class="taller" id="mandos">
+        <div class="mando mando--nombre"><label for="mNombre">Nombre de tu negocio</label><input id="mNombre" maxlength="26" autocomplete="organization" placeholder="Ej.: Casa Lucía"></div>
+        <div class="visor" id="mVisor" data-vista="cel">
+          <div class="vistas" role="group" aria-label="Vista previa">
+            <label><input type="radio" name="vista" value="cel" checked><span><svg class="ico" aria-hidden="true"><use href="#i-cel"/></svg>Celular</span></label>
+            <label><input type="radio" name="vista" value="pc"><span><svg class="ico" aria-hidden="true"><use href="#i-pc"/></svg>Computadora</span></label>
+          </div>
+          <div class="ventana">
+            <div class="ventana__barra"><i></i><i></i><i></i><span id="mUrl">tunegocio.pe</span></div>
+            <div class="marco" data-sitio="pc" aria-hidden="true"></div><i class="mWa"></i>
+          </div>
+          <div class="celular"><div class="marco" data-sitio="cel" aria-hidden="true"></div><i class="mWa"></i></div>
         </div>
-        <button id="clearCart" class="clear-cart-button" type="button" aria-label="Limpiar todos los servicios seleccionados">Limpiar todo</button>
-        <button
-          id="closeCart"
-          class="icon-button"
-          aria-label="Cerrar solicitud"
-        >
-          ✕
-        </button>
+        <div class="mandos">
+          <fieldset class="mando"><legend>Rubro</legend><div class="rubros" id="mRubros"></div></fieldset>
+          <fieldset class="mando"><legend>Estilo</legend><div class="estilos" id="mEstilos"></div></fieldset>
+          <fieldset class="mando"><legend>Color</legend><div class="colores" id="mColores"></div></fieldset>
+          <a class="btn btn--oscuro" id="mPedir" href="https://wa.me/51947674095" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> Quiero una página así</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- PROCESO -->
+  <section class="proceso" id="proceso">
+    <div class="caja">
+      <h2>Cómo trabajamos</h2>
+      <ol class="pasos">
+        <li class="paso">
+          <canvas class="obra" data-obra="cuentanos" aria-hidden="true"></canvas>
+          <div class="paso__txt"><h3>Cuéntanos</h3><p>Elige servicios o describe tu necesidad.</p></div>
+        </li>
+        <li class="paso">
+          <canvas class="obra" data-obra="evaluamos" aria-hidden="true"></canvas>
+          <div class="paso__txt"><h3>Evaluamos</h3><p>Coordinamos los detalles técnicos y el alcance.</p></div>
+        </li>
+        <li class="paso">
+          <canvas class="obra" data-obra="cotizamos" aria-hidden="true"></canvas>
+          <div class="paso__txt"><h3>Cotizamos</h3><p>Recibes una propuesta según el trabajo requerido.</p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section class="contacto" id="contacto">
+    <div class="caja contacto__caja">
+      <h2>Conversemos sobre tu proyecto</h2>
+      <canvas class="obra" data-obra="contacto" aria-hidden="true"></canvas>
+      <div class="contacto__fila">
+        <p>Solicita información, una visita técnica o una cotización sin compromiso.</p>
+        <a class="numero" data-whatsapp href="https://wa.me/51947674095"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg><span>947 674 095</span><svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>
+        <a class="btn btn--claro" href="#servicios">Armar mi solicitud</a>
       </div>
-      <!-- LISTA DESPLAZABLE: el pie del panel permanece visible. -->
-      <div id="cartItems" class="cart-items" role="region" aria-label="Servicios seleccionados" tabindex="0"></div>
-      <div class="cart-actions">
-      <p class="cart-note">
-        Los servicios se cotizan según el alcance. No se realiza ningún pago
-        desde esta web.
-      </p>
-      <button id="sendQuote" class="button primary full" type="button">
-        Enviar solicitud ↗
-      </button>
-      </div>
-    </aside>
-    <!-- JAVASCRIPT: config.js va antes de app.js porque contiene WhatsApp y Supabase. -->
-    <script src="js/config.js"></script>
-    <script src="js/app.js"></script>
-  </body>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="caja">
+    <div class="pie__fila">
+      <nav aria-label="Pie de página"><a href="#servicios">Servicios</a><a href="#nosotros">Nosotros</a><a href="#muestra">Prueba tu web</a><a href="#proceso">Cómo trabajamos</a></nav>
+      <p>Atención previa coordinación<br><a data-whatsapp href="https://wa.me/51947674095">WhatsApp: 947 674 095</a></p>
+      <small>© <span id="anio">2026</span> SysConex. Todos los derechos reservados. Fotos de muestra: Unsplash.</small>
+    </div>
+  </div>
+  <svg class="pie__nombre" viewBox="0 0 1000 178" aria-hidden="true"><text x="500" y="172" text-anchor="middle" textLength="970" lengthAdjust="spacingAndGlyphs">SysConex</text></svg>
+</footer>
+
+<dialog class="panel" id="panel" aria-labelledby="panelTitulo">
+  <div class="panel__cab"><h2 id="panelTitulo">Mi solicitud</h2><button class="icono" id="cerrar" type="button" aria-label="Cerrar solicitud"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>
+  <div class="panel__lista" id="lista" tabindex="-1"></div>
+  <div class="panel__pie">
+    <p>Los servicios se cotizan según el alcance. No se realiza ningún pago desde esta web.</p>
+    <button class="btn" id="enviar" type="button"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> Enviar por WhatsApp</button>
+    <button class="limpiar" id="limpiar" type="button">Quitar todo</button>
+  </div>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/muestra.js"></script>
+<script type="module">
+  // Si el equipo no soporta 3D, queda una fotografía de fondo.
+  import("./js/edificio.js").then(() => import("./js/dioramas.js")).catch((e) => { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); });
+</script>
+</body>
 </html>

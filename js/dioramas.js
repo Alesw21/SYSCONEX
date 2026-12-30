@@ -1,7 +1,7 @@
 /* Escenas 3D: "Cómo trabajamos" (una oficina que se prepara al desplazar), "Contacto" (chat y camioneta)
    y "Proyectos" (un estudio con las páginas en pantalla).
    Comparten un solo motor de dibujo y solo trabajan mientras están a la vista. */
-import { THREE, M, luz, mat, malla, caja, cil, esf, textura, rr, fusionar, modesta, logo, nombre } from "./edificio.js?v=12";
+import { THREE, M, luz, mat, malla, caja, cil, esf, textura, rr, fusionar, modesta, logo, nombre } from "./edificio.js?v=13";
 
 const MOV = document.documentElement.classList.contains("mov"), F = "'Hanken Grotesk', sans-serif", V = "#9be28c", TINTA = "#0c1f19";
 const lim = (x, a = 0, b = 1) => Math.min(1, Math.max(0, (x - a) / (b - a)));

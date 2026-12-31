@@ -5,7 +5,7 @@
    =============================================================== */
 window.ALEX_CONFIG = {
   // Número de WhatsApp con código de país, sin espacios ni signo +.
-  whatsapp: '51947674095',
+  whatsapp: '51951346624',
   // Supabase: Settings > API > Project URL.
   supabaseUrl: '',
   // Supabase: clave pública 'anon' o 'publishable', NUNCA secret/service_role.
